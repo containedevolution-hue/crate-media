@@ -1,0 +1,44 @@
+[package]
+name = "crate-media"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+description = "Your movies, shows and music. At home, wherever you are."
+default-run = "crate-media"
+
+[features]
+installer = []
+
+[[bin]]
+name = "crate-media"
+path = "src/main.rs"
+
+[[bin]]
+name = "crate-media-setup"
+path = "src/installer.rs"
+required-features = ["installer"]
+
+[dependencies]
+anyhow = "1"
+axum = { version = "0.8", features = ["json", "multipart", "query"] }
+tokio = { version = "1", features = ["full"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rusqlite = { version = "0.37", features = ["bundled"] }
+sha2 = "0.10"
+getrandom = "0.3"
+subtle = "2"
+regex = "1"
+mime_guess = "2"
+url = "2"
+async-stream = "0.3"
+bytes = "1"
+futures-util = "0.3"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json"] }
+
+[target.'cfg(windows)'.dependencies]
+windows-service = "0.8"
+
+[profile.release]
+lto = "thin"
+strip = true

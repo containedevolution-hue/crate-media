@@ -1,0 +1,3 @@
+androidx.compose.material:material-ripple-android:1.8.0
+The Apache Software License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0.txt)
+Source: https://dl.google.com/dl/android/maven2/androidx/compose/material/material-ripple-android/1.8.0/material-ripple-android-1.8.0-sources.jar

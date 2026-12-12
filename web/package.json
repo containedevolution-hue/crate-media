@@ -1,0 +1,10 @@
+{
+  "name": "crate-media-web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "scripts": {"build":"tsc --noEmit && node build.mjs"},
+  "dependencies": {"hls.js":"1.6.16"},
+  "devDependencies": {"esbuild":"0.25.12","typescript":"5.9.3"}
+}

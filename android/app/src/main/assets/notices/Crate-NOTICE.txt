@@ -1,0 +1,6 @@
+Crate media
+Copyright 2026 Crate media contributors
+
+Original Crate media source is licensed under Apache License 2.0.
+Dependency copyrights and licenses remain with their respective authors.
+See THIRD_PARTY_NOTICES.md and the licenses directory.

@@ -1,0 +1,15 @@
+/target/
+/dist/
+/web/node_modules/
+/web/dist/
+/android/.gradle/
+/android/local.properties
+/android/**/build/
+/tools/
+*.keystore
+*.jks
+.env
+*.sqlite*
+*.key
+*.log
+/private/

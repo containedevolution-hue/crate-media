@@ -1,0 +1,3 @@
+com.google.guava:listenablefuture:9999.0-empty-to-avoid-conflict-with-guava
+See included archive notices and upstream Maven source.
+Source: https://repo.maven.apache.org/maven2/com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava-sources.jar
