@@ -4,6 +4,8 @@
 
 1. Download **Crate-media-Setup.exe** from the [release page](https://github.com/containedevolution-hue/crate-media/releases). Windows x64 is required. The first installer is not signed with a commercial Windows publisher certificate, so Windows may show an unknown-publisher message. Check the release's SHA-256 file before running it.
 2. Run the installer and approve the administrator prompt. Windows Package Manager is needed if FFmpeg is not installed already. Caddy is downloaded from its publisher and checked against a pinned SHA-256 digest. Installation needs internet access.
+
+   The administrator window names the step being performed. Wait for the Crate media completion message. If installation stops, its message gives the failed step, the Windows error and the location of the setup details. You can run a newer installer over an unfinished installation; existing library data and media are preserved.
 3. Open **Crate media** from the Start menu. Choose folders in **Server**. The background service runs as **Local Service**, without administrator rights. Use the Start menu's **Add media folders** helper for a folder that Windows has not made readable to the service. The helper asks for administrator approval and grants **read and execute**, not write, to that selected folder and inheriting children.
 4. Keep the computer awake while you want to stream. Windows sleep, a disconnected drive, a stopped service or an internet outage prevents streaming. A laptop should be connected to power for extended playback.
 
@@ -42,4 +44,6 @@ Run a newer Windows installer over the current installation. It stops the servic
 
 Use **Uninstall Crate media** from the Windows Start menu to remove the service, its firewall rules, shortcuts and installed programs. Media and private ProgramData remain. Folder read permissions remain because the selected folder may have other uses; remove **Local Service** access in that folder's Windows Security settings if desired.
 
-The portable ZIP contains the server, browser player, manuals and installation helpers for people who want to run it themselves. It does not include FFmpeg or Caddy, an already configured internet address, or an automatic background service. Use the installer for the ordinary setup.
+The portable ZIP contains the server, browser player, manuals and installation helpers for people who want to run it themselves. Extract it, open `crate-media.exe` and leave its server window open. Then double-click **Open Crate media.cmd** beside it to open your library in the browser. Closing the server window stops the portable server. Close that window before running the ordinary installer.
+
+The portable ZIP does not include FFmpeg or Caddy, an already configured internet address, or an automatic background service. Use the installer for the ordinary setup.

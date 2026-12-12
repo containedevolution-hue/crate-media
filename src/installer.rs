@@ -4,9 +4,9 @@
 #[cfg(windows)]
 fn main() {
     let result = install();
-    let message = match result {
-        Ok(()) => "Crate media is installed. Open Crate media from the Windows Start menu. Use Add media folders for a private media folder. Internet access needs the secure address setup described in the manual.".to_string(),
-        Err(error) => format!("Crate media was not installed. {error:#}"),
+    let (message,flags,code) = match result {
+        Ok(()) => ("Crate media is installed. Open Crate media from the Windows Start menu. Use Add media folders for a private media folder. Internet access needs the secure address setup described in the manual.".to_string(),0x40,0),
+        Err(error) => (format!("Crate media installation did not finish. {error:#}"),0x10,1),
     };
     let text: Vec<u16> = message.encode_utf16().chain(Some(0)).collect();
     let title: Vec<u16> = "Crate media setup".encode_utf16().chain(Some(0)).collect();
@@ -15,8 +15,9 @@ fn main() {
         fn MessageBoxW(window: isize, text: *const u16, title: *const u16, flags: u32) -> i32;
     }
     unsafe {
-        MessageBoxW(0, text.as_ptr(), title.as_ptr(), 0x40);
+        MessageBoxW(0, text.as_ptr(), title.as_ptr(), flags);
     }
+    std::process::exit(code);
 }
 
 #[cfg(windows)]
@@ -58,9 +59,14 @@ fn install() -> anyhow::Result<()> {
         .creation_flags(0x08000000)
         .status()?;
     if !status.success() {
+        let error_file = dir.join("setup-error.txt");
+        let detail=fs::read_to_string(&error_file).ok().filter(|s|!s.trim().is_empty())
+            .or_else(||fs::read_to_string(&log).ok().filter(|s|!s.trim().is_empty()))
+            .unwrap_or_else(||format!("Windows setup exited with {}. If the administrator request was cancelled, run setup again and approve it.",status));
         bail!(
-            "Approve the administrator prompt and check that FFmpeg and internet access are available. Setup details: {}",
-            log.display()
+            "{}\n\nSetup details: {}",
+            detail.chars().take(1800).collect::<String>(),
+            if error_file.exists() { error_file } else { log }.display()
         )
     }
     fs::remove_file(payload)?;

@@ -1,4 +1,4 @@
-﻿param([Parameter(Mandatory=$true)][ValidatePattern('^\d+\.\d+\.\d+$')][string]$Version)
+﻿param([Parameter(Mandatory=$true)][ValidatePattern('^\d+\.\d+\.\d+$')][string]$Version,[string]$NotesFile)
 $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $PSScriptRoot
 Push-Location $root
@@ -20,7 +20,7 @@ try{
     $receipt=@{version=$Version;source_commit=$commit;built_utc=[DateTime]::UtcNow.ToString('o');artifacts=@($hashes)}|ConvertTo-Json
     [IO.File]::WriteAllText((Join-Path $root 'dist/release.json'),$receipt)
     $notes=@"
-First Crate media preview: standalone Windows media server, browser player and native Android player.
+Crate media $Version preview: standalone Windows media server, browser player and native Android player.
 
 Movies, shows/seasons, music, playlists, queues, playback progress, manual artwork, local device approval, direct streaming and local stream preparation. Originals stay in place. Apache 2.0 source, dependency notices and setup directions are included.
 
@@ -32,6 +32,7 @@ Builds and scoped security checks are complete. Phone playback and the experienc
 
 Source commit: $commit
 "@
+    if($NotesFile){$notes=[IO.File]::ReadAllText((Resolve-Path -LiteralPath $NotesFile).Path)+"`r`n`r`nSource commit: $commit`r`n"}
     $notesPath=Join-Path $root 'dist/release-notes.md';[IO.File]::WriteAllText($notesPath,$notes)
     $upload=@($artifacts|ForEach-Object {Join-Path dist $_})+@('dist/SHA256SUMS.txt','dist/release.json')
     & gh.exe release create ('v'+$Version) @upload --repo containedevolution-hue/crate-media --target $commit --title ('Crate media '+$Version+' preview') --notes-file $notesPath --prerelease
