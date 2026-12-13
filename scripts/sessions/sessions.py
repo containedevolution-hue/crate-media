@@ -1,5 +1,4 @@
 """Private owner actions behind the existing HTTPS bridge."""
-import base64
 import hashlib
 import hmac
 import json
@@ -36,7 +35,7 @@ def digest(value):
 
 
 def issue(db):
-    code = base64.b32encode(secrets.token_bytes(10)).decode()
+    code = "".join(secrets.choice("ABCDEFGHJKMNPRSTUVWXYZ") for _ in range(16))
     with db:
         db.execute("UPDATE invitation SET hash=?,expires=?", (digest(code), int(time.time())+300))
     return "-".join(code[i:i+4] for i in range(0,16,4))

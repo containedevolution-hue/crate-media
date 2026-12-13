@@ -94,7 +94,7 @@ async function show(name: string) {
 
 async function ownerAccess(host: HTMLElement) {
     const box = panel(host, 'Owner access');
-    section(box, '<p>Only pair your own phone. Owner access lets it read private conversations, send instructions and review approvals.</p><p>On Android open Crate media → Connection → Owner access.</p>');
+    section(box, '<p>Only pair your own phone. Owner access lets it read private conversations, send instructions and review approvals.</p><p>If Android asks for a media pairing code, use Server → Create pairing code first and approve the phone. Then open Connection → Owner access on Android and enter the 16-character code below.</p>');
     const count = section(box);
     const code = section(box, '', 'pair-number');
     const info = section(box);

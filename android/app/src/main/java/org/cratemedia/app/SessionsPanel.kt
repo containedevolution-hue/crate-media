@@ -14,7 +14,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.util.UnstableApi
 import kotlinx.coroutines.*
@@ -29,11 +28,15 @@ fun OwnerPairing(done:(Boolean)->Unit){
     val scope=rememberCoroutineScope()
     AlertDialog(onDismissRequest={done(false)},title={Text("Owner access")},text={
         Column{
-            Text("On your computer open Crate Sessions, then Owner access → Create code.")
-            OutlinedTextField(code,{code=it},label={Text("Owner code")},singleLine=true,visualTransformation=PasswordVisualTransformation())
+            Text("On Windows, open Crate media → Sessions → Owner access → Create code. Enter the 16 characters here.")
+            PairingCode(code, true) { code=it; error="" }
             Text(error)
         }
     },confirmButton={Button(onClick={scope.launch{
+        if(code.length!=16){
+            error=if(code.length==10) "That looks like a media pairing code. Create an owner code under Sessions." else "Enter all 16 characters of the owner code."
+            return@launch
+        }
         runCatching{Sessions.pair(code)}.onSuccess{done(true)}.onFailure{error="Check your code and home connection."}
     }}){Text("Pair")}},dismissButton={TextButton(onClick={done(false)}){Text("Cancel")}})
 }

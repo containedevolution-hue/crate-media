@@ -21,7 +21,6 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -135,11 +134,16 @@ private val images=android.util.LruCache<String,android.graphics.Bitmap>(24)
 @Composable private fun PairScreen(onConnected:()->Unit,onError:(String)->Unit){
     var server by rememberSaveable{mutableStateOf(Vault.server)};var name by rememberSaveable{mutableStateOf(android.os.Build.MODEL)};var code by rememberSaveable{mutableStateOf("")};var status by remember{mutableStateOf("")};var busy by remember{mutableStateOf(false)};val scope=rememberCoroutineScope()
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),verticalArrangement=Arrangement.spacedBy(16.dp)){
-        Text("Bring your collection\ncloser.",fontSize=38.sp,fontWeight=FontWeight.ExtraBold);Text("On your home computer, open Crate media → Server. Create a pairing code, enter it here, then approve this device on the computer.",color=Muted)
+        Text("Bring your collection\ncloser.",fontSize=38.sp,fontWeight=FontWeight.ExtraBold);Text("On Windows, choose Server → Create pairing code. Enter the 10 characters here, then approve this phone on Windows. For Sessions, use Connection → Owner access after approval.",color=Muted)
         OutlinedTextField(value=server,onValueChange={server=it},label={Text("Home server's https:// address")},modifier=Modifier.fillMaxWidth(),singleLine=true)
         OutlinedTextField(value=name,onValueChange={name=it},label={Text("This device's name")},modifier=Modifier.fillMaxWidth(),singleLine=true)
-        OutlinedTextField(value=code,onValueChange={code=it},label={Text("Pairing code")},modifier=Modifier.fillMaxWidth(),singleLine=true)
-        Button(enabled=!busy,onClick={scope.launch{busy=true;try{Vault.server=Api.normalized(server);val result=Api.json("pairing/request","POST",JSONObject().put("name",name).put("code",code));status="Approve this device on the computer. Match: "+result.getString("verification");var paired=false;repeat(140){if(!paired){delay(2000);val claim=Api.json("pairing/claim","POST",JSONObject().put("id",result.getString("id")).put("poll",result.getString("poll")));if(!claim.optBoolean("pending")){Vault.token=claim.getString("token");paired=true;onConnected()}}};if(!paired)status="The pairing request expired. Create another code."}catch(e:Exception){status=e.message?:"Could not reach the home computer.";onError(status)}finally{busy=false}}}){Text(if(busy)"Waiting for approval…"else"Connect")};Text(status,color=Muted)
+        PairingCode(code, false, Modifier.fillMaxWidth()) { code=it; if(!busy) status="" }
+        Button(enabled=!busy,onClick={scope.launch{
+            if(code.length!=10){
+                status=if(code.length==16) "That looks like a Sessions owner code. Use Server → Create pairing code first." else "Enter all 10 characters from Server → Create pairing code."
+                return@launch
+            }
+            busy=true;try{Vault.server=Api.normalized(server);val result=Api.json("pairing/request","POST",JSONObject().put("name",name).put("code",code));status="Approve this device on the computer. Match: "+result.getString("verification");var paired=false;repeat(140){if(!paired){delay(2000);val claim=Api.json("pairing/claim","POST",JSONObject().put("id",result.getString("id")).put("poll",result.getString("poll")));if(!claim.optBoolean("pending")){Vault.token=claim.getString("token");paired=true;onConnected()}}};if(!paired)status="The pairing request expired. Create another code."}catch(e:Exception){status=e.message?:"Could not reach the home computer.";onError(status)}finally{busy=false}}}){Text(if(busy)"Waiting for approval…"else"Connect")};Text(status,color=Muted)
     }
 }
 @Composable private fun EditDialog(item:Item,onDismiss:()->Unit,onSaved:()->Unit,onError:(String)->Unit){

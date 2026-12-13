@@ -422,25 +422,30 @@ async fn save_settings(
 }
 async fn invitation(S(state): S<State>, headers: HeaderMap) -> ApiResult {
     write_owner(&state, &headers)?;
-    let s = secret();
-    let code = &s[..10];
+    // One uniformly random letter for each four bits, without digits or I, L, O.
+    let mut bytes = [0u8; 10];
+    getrandom::fill(&mut bytes).expect("Windows random source");
+    let code: String = bytes.iter().map(|b| b"acdefhjkmnprtwxy"[(b & 15) as usize] as char).collect();
     state
         .db
         .lock()
         .unwrap()
         .execute(
             "INSERT INTO invitations(code_hash,expires) VALUES(?1,?2)",
-            rusqlite::params![hash(code), now() + 300],
+            rusqlite::params![hash(&code), now() + 300],
         )
         .map_err(bad)?;
     Ok(Json(
-        json!({"code":code,"expires_in":300,"public_url":state.config.read().await.public_url}),
+        json!({"code":code.to_ascii_uppercase(),"expires_in":300,"public_url":state.config.read().await.public_url}),
     )
     .into_response())
 }
 async fn pair_request(S(state): S<State>, Json(body): Json<Value>) -> ApiResult {
     limited(&state, "pairing", 20, 60)?;
-    let code = text(&body, "code", 30)?.to_lowercase();
+    let code = text(&body, "code", 30)?.replace(['-', ' '], "").to_ascii_lowercase();
+    if code.len() == 16 {
+        return Err(bad("This looks like a Sessions owner code. First use Server → Create pairing code on your computer."));
+    }
     let name = text(&body, "name", 80)?;
     if name.is_empty() {
         return Err(bad("Give this device a name."));

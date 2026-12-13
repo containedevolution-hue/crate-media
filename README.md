@@ -10,7 +10,7 @@
 
 ## How you use it
 
-- To connect a private assistant, follow [Sessions setup](docs/install.md#sessions). In Android **Connection**, choose **Owner access** and use a fresh code from **Sessions → Owner access → Create code** in the Windows Crate media window. Only give an owner code to your own device. It allows reading Codex conversations, sending work to your computer and responding to supported command approvals.
+- To connect a private assistant, follow [Sessions setup](docs/install.md#sessions). First pair the phone through **Server → Create pairing code** and approve it on Windows. Then in Android **Connection**, choose **Owner access** and use a fresh code from **Sessions → Owner access → Create code** in the Windows Crate media window. Only give an owner code to your own device. It allows reading Codex conversations, sending work to your computer and responding to supported command approvals.
 
 - On Windows open **Crate media** from Start and choose **Sessions** beside **Music**. Choose **Conversations** for your chats, **Replies** for playback or **Owner access** to pair a phone or revoke owner access. **Settings** lets you choose a workspace, speech speed and automatic reading or announce and wait. The collector keeps working when you close the browser. Keep the browser open for spoken playback.
 

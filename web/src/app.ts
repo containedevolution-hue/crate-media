@@ -285,7 +285,25 @@ async function renderServer() {
 function pendingRows(pending: any[]) { return pending.map(p => `<div class="device"><div><strong>${esc(p.name)}</strong><small>Match on the device: ${esc(p.verification)}</small></div><button class="primary" data-approve="${p.id}">Approve</button><button data-reject="${p.id}">Decline</button></div>`).join(''); }
 let folderKind = '', folderPath = '';
 async function folders(path = '') { const data = await api('admin/directories?path=' + encodeURIComponent(path)); folderPath = data.path; modal(`<h2>Choose ${folderKind === 'tv' ? 'TV shows' : folderKind} folder</h2><p class="folder-path">${esc(data.path || 'This computer')}</p><div class="actions"><button data-folder="">This computer</button>${data.path ? `<button data-folder="${esc(data.parent)}">Up one folder</button><button class="primary" data-choose-folder>Use this folder</button>` : ''}</div><div class="folder-list">${data.directories.map((d: any) => `<button data-folder="${esc(d.path)}">▰ ${esc(d.name)}</button>`).join('') || '<p>No subfolders.</p>'}</div>`); }
-async function pairing() { app.innerHTML = `<div class="welcome"><span class="eyebrow">Welcome to your crate</span><h1>Bring your collection<br>closer.</h1><p>On your home computer, open Crate media → Server → Create pairing code. Enter that code below, then approve this device on the computer.</p><form id="pair-form" class="panel"><label>This device's name<input name="name" required maxlength="80" value="${esc(navigator.platform || 'My browser')}"></label><label>Pairing code<input name="code" required autocomplete="one-time-code" maxlength="20"></label><button class="primary">Request connection</button></form><div id="pair-status"></div></div>`; $('pair-form').addEventListener('submit', e => { e.preventDefault(); void attempt(async () => { const form = new FormData(e.target as HTMLFormElement); const p = await api('pairing/request', 'POST', Object.fromEntries(form)); $('pair-status').innerHTML = `<p>Approve this device on the home computer. Match: <strong>${esc(p.verification)}</strong></p>`; clearInterval(poll); poll = window.setInterval(() => void attempt(async () => { const result = await api('pairing/claim', 'POST', { id: p.id, poll: p.poll }); if (!result.pending) {
+function mediaCode(raw: string) {
+    return raw.toUpperCase().replace(/[\s-]/g, '');
+}
+function groupCode(raw: string) {
+    return (raw.match(/.{1,4}/g) || []).join('-') + (raw.length === 4 || raw.length === 8 ? '-' : '');
+}
+async function pairing() { app.innerHTML = `<div class="welcome"><span class="eyebrow">Welcome to your crate</span><h1>Bring your collection<br>closer.</h1><p>On your home computer, open Crate media → Server → Create pairing code. Enter that code below, then approve this device on the computer.</p><form id="pair-form" class="panel"><label>This device's name<input name="name" required maxlength="80" value="${esc(navigator.platform || 'My browser')}"></label><label>Media pairing code (10 characters)<input id="media-code" name="code" required autocomplete="one-time-code" autocapitalize="characters" spellcheck="false"></label><button class="primary">Request connection</button></form><div id="pair-status"></div></div>`;
+    const field = $('media-code') as HTMLInputElement;
+    field.addEventListener('input', e => {
+        const left = groupCode(mediaCode(field.value.slice(0, field.selectionStart ?? field.value.length)));
+        field.value = groupCode(mediaCode(field.value));
+        const caret = left.length - ((e as InputEvent).inputType === 'deleteContentBackward' && left.endsWith('-') ? 1 : 0);
+        field.setSelectionRange(caret, caret);
+    });
+    $('pair-form').addEventListener('submit', e => { e.preventDefault(); void attempt(async () => { const form = new FormData(e.target as HTMLFormElement);
+        const raw = mediaCode(field.value);
+        if (raw.length !== 10) throw new Error(raw.length === 16 ? 'That looks like a Sessions owner code. Use Server → Create pairing code first.' : 'Enter all 10 characters from Server → Create pairing code.');
+        form.set('code', raw);
+        const p = await api('pairing/request', 'POST', Object.fromEntries(form)); $('pair-status').innerHTML = `<p>Approve this device on the home computer. Match: <strong>${esc(p.verification)}</strong></p>`; clearInterval(poll); poll = window.setInterval(() => void attempt(async () => { const result = await api('pairing/claim', 'POST', { id: p.id, poll: p.poll }); if (!result.pending) {
     clearInterval(poll);
     await refresh();
 } }), 2000); }); }); }
@@ -456,7 +474,7 @@ document.addEventListener('click', event => {
         }
         if ('invite' in d) {
             const p = await api('admin/invitations', 'POST');
-            $('invitation').innerHTML = `<p class="pair-code">${esc(p.code)}</p><p>Valid for five minutes. ${p.public_url ? `Open ${esc(p.public_url)} on the other device, or use the Android app.` : 'Set the secure address below to connect from another device.'}</p>`;
+            $('invitation').innerHTML = `<p class="pair-code">${esc(groupCode(p.code))}</p><p>Media pairing · valid for five minutes. ${p.public_url ? `Open ${esc(p.public_url)} on the other device, or use the Android app.` : 'Set the secure address below to connect from another device.'}</p>`;
             return;
         }
         if (d.approve || d.reject) {
