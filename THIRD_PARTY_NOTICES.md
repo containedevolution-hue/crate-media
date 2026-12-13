@@ -1,5 +1,7 @@
 # Third-party components
 
+- QR images are generated locally with [qrcode-generator 2.0.4](licenses/web/qrcode-generator-LICENSE.txt). Android scans with JourneyApps ZXing Android Embedded and ZXing Core, listed in the [Android notices](licenses/android/INDEX.md).
+
 Crate media's original code is Apache 2.0. Existing components retain their own licenses. This repository does not claim ownership of them or change their terms.
 
 - **Rust server dependencies:** The exact resolved versions are in `Cargo.lock`. The [Rust dependency notices](licenses/rust/INDEX.md) give each dependency's license, source download and copied license/notice files. SQLite is included through the bundled SQLite binding and is public domain. Components with source-availability conditions can be obtained from the linked exact upstream crate sources.

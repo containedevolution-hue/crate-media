@@ -285,11 +285,46 @@ async function renderServer() {
     }
     const [status, roots, devices, pending, connection] = await Promise.all([api('admin/status'), api('admin/roots'), api('admin/devices'), api('admin/pending'), api('connection')]);
     const s = status.settings;
-    app.innerHTML = `<h1>Your home server</h1><p>Originals stay in your folders. Only approved devices can stream them.</p><section class="panel"><h2>Media folders</h2><p>${status.scanning ? 'Reading the selected folders…' : 'Folders are checked automatically. New files appear after indexing.'}</p>${roots.map((r: any) => `<div class="root-entry"><div><strong>${r.kind === 'tv' ? 'TV Shows' : r.kind === 'music' ? 'Music' : r.kind === 'games' ? 'Games' : 'Movies'}</strong><small>${esc(r.path)}</small></div><button data-remove-root="${r.id}">Disconnect folder</button></div>`).join('')}<div class="actions"><button data-browse="movies">Add movies</button><button data-browse="tv">Add TV shows</button><button data-browse="music">Add music</button><button data-browse="games">Add games</button><button data-scan>Scan now</button></div></section><section class="panel"><h2>Phone storage and direct sync</h2><p>In Android, open <strong>On phone</strong> to add files, watch a selected folder or download chosen titles. Copies from your phone appear automatically in the incoming media folders above.</p><p>For direct Wi-Fi or USB sync, choose this computer's matching private address in the phone app. Connect a USB cable and enable USB tethering on the phone to create a wired network connection.</p>${connection.addresses.map((a: any) => `<p><strong>${esc(a.name)}</strong> · ${esc(a.address)}</p>`).join('')}<p>The secure home hostname and pairing remain in use. USB speed depends on the cable and phone.</p></section><section class="panel"><h2>Connect a device</h2><p>Create a code, enter it in the phone app or browser, then approve the matching request here.</p><button class="primary" data-invite>Create pairing code</button><div id="invitation"></div><div id="pending">${pendingRows(pending)}</div><h3>Approved devices</h3>${devices.map((d: any) => `<div class="device"><div><strong>${esc(d.name)}</strong></div><button data-revoke="${d.id}">Revoke access</button></div>`).join('') || '<p>No devices paired yet.</p>'}</section><section class="panel"><h2>Secure internet connection</h2><p>Reserve a free name at <a href="https://www.duckdns.org/" target="_blank" rel="noreferrer">DuckDNS</a>. Enter it and the token here. Forward TCP ports 80 and 443 on your router to this computer. Your media travels directly between home and your device.</p><form id="settings"><div class="fields"><label>DuckDNS name<input name="duckdns_name" value="${esc(s.duckdns_name)}" placeholder="your-home-name"></label><label>DuckDNS token<input name="duckdns_token" type="password" autocomplete="off" placeholder="${s.has_duckdns_token ? 'Saved — leave blank to keep' : 'Paste your token'}"></label><label class="wide">Secure address<input name="public_url" type="url" value="${esc(s.public_url)}" placeholder="https://your-home-name.duckdns.org"></label><label>FFmpeg program<input name="ffmpeg" value="${esc(s.ffmpeg)}"></label><label>FFprobe program<input name="ffprobe" value="${esc(s.ffprobe)}"></label><label class="wide">Caddy program<input name="caddy" value="${esc(s.caddy)}"></label></div><button class="primary">Save connection settings</button></form><p id="network-status">${esc(status.network?.message || 'Local server ready.')}</p><p>Keep the home computer powered on and awake. Crate media does not change your Windows sleep settings.</p></section><section class="panel"><h2>Crate media ${esc(status.version)}</h2><p>Apache 2.0 · Your library and device credentials stay on this computer.</p><a href="https://github.com/containedevolution-hue/crate-media/releases" target="_blank" rel="noreferrer">Release downloads and updates</a></section>`;
+    app.innerHTML = `<h1>Your home server</h1><p>Originals stay in your folders. Only approved devices can stream them.</p><section class="panel"><h2>Media folders</h2><p>${status.scanning ? 'Reading the selected folders…' : 'Folders are checked automatically. New files appear after indexing.'}</p>${roots.map((r: any) => `<div class="root-entry"><div><strong>${r.kind === 'tv' ? 'TV Shows' : r.kind === 'music' ? 'Music' : r.kind === 'games' ? 'Games' : 'Movies'}</strong><small>${esc(r.path)}</small></div><button data-remove-root="${r.id}">Disconnect folder</button></div>`).join('')}<div class="actions"><button data-browse="movies">Add movies</button><button data-browse="tv">Add TV shows</button><button data-browse="music">Add music</button><button data-browse="games">Add games</button><button data-scan>Scan now</button></div></section><section class="panel"><h2>Phone storage and direct sync</h2><p>In Android, open <strong>On phone</strong> to add files, watch a selected folder or download chosen titles. Copies from your phone appear automatically in the incoming media folders above.</p><p>For direct Wi-Fi or USB sync, choose this computer's matching private address in the phone app. Connect a USB cable and enable USB tethering on the phone to create a wired network connection.</p>${connection.addresses.map((a: any) => `<p><strong>${esc(a.name)}</strong> · ${esc(a.address)}</p>`).join('')}<p>The secure home hostname and pairing remain in use. USB speed depends on the cable and phone.</p></section><section class="panel"><h2>Connect a device</h2><p>Choose Media for a shared device. Owner also allows access to private Sessions, sending instructions and reviewing approvals. Only choose it for your own phone.</p><div class="actions"><button class="primary" data-invite>Media QR code</button><button data-owner-invite>Owner QR code</button><button data-manual-invite>Create pairing code</button></div><div id="invitation"></div><div id="pending">${pendingRows(pending)}</div><h3>Approved devices</h3>${devices.map((d: any) => `<div class="device"><div><strong>${esc(d.name)}</strong></div><button data-revoke="${d.id}">Revoke access</button></div>`).join('') || '<p>No devices paired yet.</p>'}</section><section class="panel"><h2>Secure internet connection</h2><p>Reserve a free name at <a href="https://www.duckdns.org/" target="_blank" rel="noreferrer">DuckDNS</a>. Enter it and the token here. Forward TCP ports 80 and 443 on your router to this computer. Your media travels directly between home and your device.</p><form id="settings"><div class="fields"><label>DuckDNS name<input name="duckdns_name" value="${esc(s.duckdns_name)}" placeholder="your-home-name"></label><label>DuckDNS token<input name="duckdns_token" type="password" autocomplete="off" placeholder="${s.has_duckdns_token ? 'Saved — leave blank to keep' : 'Paste your token'}"></label><label class="wide">Secure address<input name="public_url" type="url" value="${esc(s.public_url)}" placeholder="https://your-home-name.duckdns.org"></label><label>FFmpeg program<input name="ffmpeg" value="${esc(s.ffmpeg)}"></label><label>FFprobe program<input name="ffprobe" value="${esc(s.ffprobe)}"></label><label class="wide">Caddy program<input name="caddy" value="${esc(s.caddy)}"></label></div><button class="primary">Save connection settings</button></form><p id="network-status">${esc(status.network?.message || 'Local server ready.')}</p><p>Keep the home computer powered on and awake. Crate media does not change your Windows sleep settings.</p></section><section class="panel"><h2>Crate media ${esc(status.version)}</h2><p>Apache 2.0 · Your library and device credentials stay on this computer.</p><a href="https://github.com/containedevolution-hue/crate-media/releases" target="_blank" rel="noreferrer">Release downloads and updates</a></section>`;
     $('settings').addEventListener('submit', e => { e.preventDefault(); void attempt(async () => { const f = new FormData(e.target as HTMLFormElement); const b = Object.fromEntries(f); if (!b.public_url && b.duckdns_name)
         b.public_url = `https://${b.duckdns_name}.duckdns.org`; await api('admin/settings', 'PUT', b); notice('Connection settings saved.'); await renderServer(); }); });
 }
-function pendingRows(pending: any[]) { return pending.map(p => `<div class="device"><div><strong>${esc(p.name)}</strong><small>Match on the device: ${esc(p.verification)}</small></div><button class="primary" data-approve="${p.id}">Approve</button><button data-reject="${p.id}">Decline</button></div>`).join(''); }
+function pendingRows(pending: any[]) {
+    return pending.map(p => '<div class="device"><div><strong>' + esc(p.name) +
+        '</strong><small>' + (p.owner ? 'Owner · media and private Sessions' : 'Media only') +
+        ' · Match on the device: ' + esc(p.verification) + '</small></div>' +
+        '<button class="primary" data-approve="' + esc(p.id) + '"' +
+        (p.owner ? ' data-owner>Approve owner' : '>Approve media') +
+        '</button><button data-reject="' + esc(p.id) + '">Decline</button></div>').join('');
+}
+
+async function showPairing(ownerAccess: boolean, manual: boolean) {
+    const box = $('invitation');
+    const slot = document.createElement('div');
+    box.replaceChildren(slot);
+    const p = await api(ownerAccess ? 'admin/owner-invitation' : 'admin/invitations', 'POST');
+    if (!slot.isConnected) return;
+    if (manual) {
+        slot.innerHTML = '<p class="pair-code">' + esc(groupCode(p.code)) + '</p><p>Media only · Enter this code in the app or browser. ' + esc(p.public_url || 'Set a secure address below.') + '</p>';
+    } else {
+        if (!p.public_url) throw new Error('Set the secure address in Server first.');
+        const {default: qr} = await import('qrcode-generator');
+        const matrix = qr(0, 'M');
+        matrix.addData(JSON.stringify({crate:1, server:p.public_url, access:ownerAccess ? 'owner' : 'media', ticket:ownerAccess ? p.ticket : p.code}));
+        matrix.make();
+        const image = new Image();
+        image.src = matrix.createDataURL(6,24);
+        image.alt = ownerAccess ? 'Owner QR code' : 'Media QR code';
+        image.style.cssText = 'width:min(100%,320px);height:auto;image-rendering:pixelated';
+        slot.innerHTML = '<p><strong>' + (ownerAccess ? 'Owner · media and private Sessions' : 'Media only') + '</strong> · On Android tap Scan QR code under Connection or on the pairing screen. Compare the matching text before approval.</p>';
+        slot.append(image);
+    }
+    const expiry = document.createElement('p');
+    expiry.textContent = 'One use · expires in five minutes';
+    slot.append(expiry);
+    window.setTimeout(() => { slot.textContent = 'Code expired. Create another to pair a device.'; }, p.expires_in * 1000);
+}
+
 let folderKind = '', folderPath = '';
 async function folders(path = '') { const data = await api('admin/directories?path=' + encodeURIComponent(path)); folderPath = data.path; modal(`<h2>Choose ${folderKind === 'tv' ? 'TV shows' : folderKind} folder</h2><p class="folder-path">${esc(data.path || 'This computer')}</p><div class="actions"><button data-folder="">This computer</button>${data.path ? `<button data-folder="${esc(data.parent)}">Up one folder</button><button class="primary" data-choose-folder>Use this folder</button>` : ''}</div><div class="folder-list">${data.directories.map((d: any) => `<button data-folder="${esc(d.path)}">▰ ${esc(d.name)}</button>`).join('') || '<p>No subfolders.</p>'}</div>`); }
 function mediaCode(raw: string) {
@@ -479,14 +514,16 @@ document.addEventListener('click', event => {
             await renderServer();
             return;
         }
-        if ('invite' in d) {
-            const p = await api('admin/invitations', 'POST');
-            $('invitation').innerHTML = `<p class="pair-code">${esc(groupCode(p.code))}</p><p>Media pairing · valid for five minutes. ${p.public_url ? `Open ${esc(p.public_url)} on the other device, or use the Android app.` : 'Set the secure address below to connect from another device.'}</p>`;
+        if ('invite' in d || 'ownerInvite' in d || 'manualInvite' in d) {
+            await showPairing('ownerInvite' in d, 'manualInvite' in d);
             return;
         }
         if (d.approve || d.reject) {
-            await api('admin/pending/' + (d.approve || d.reject) + (d.approve ? '/approve' : ''), d.approve ? 'POST' : 'DELETE');
-            $('pending').innerHTML = pendingRows(await api('admin/pending'));
+            const action = !d.approve ? '' : 'owner' in d ? '/approve-owner' : '/approve';
+            await api('admin/pending/' + (d.approve || d.reject) + action, d.approve ? 'POST' : 'DELETE');
+            if ($('invitation')) $('invitation').textContent = d.approve ? 'Approved. Check your phone for confirmation.' : 'Request declined.';
+            const rows = await api('admin/pending');
+            if ($('pending')) $('pending').innerHTML = pendingRows(rows);
             return;
         }
         if (d.revoke) {
@@ -535,7 +572,7 @@ video.addEventListener('error', () => { if (current)
 setInterval(() => void saveProgress(), 10000);
 document.addEventListener('visibilitychange', () => { if (document.hidden)
     void saveProgress(); });
-setInterval(() => { if (owner && view === 'server' && !dialog.open)
+setInterval(() => { if (owner && $('pending') && !dialog.open)
     void api('admin/pending').then(p => { const el = document.getElementById('pending'); if (el)
         el.innerHTML = pendingRows(p); }).catch(() => { }); }, 3000);
 void (async () => { try {

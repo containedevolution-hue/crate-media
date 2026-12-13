@@ -16,7 +16,7 @@ These are the reusable layouts for the browser and Android interfaces. Use the s
 
 - **Player:** Current title and media area, preparation or error text when needed, full-title seek bar with elapsed and total time, transport controls, then applicable quality/audio/subtitle choices. Queue, shuffle and repeat remain accessible. Minimize or the docked player keeps controls available while browsing.
 
-- **Forms and dialogs:** A clear purpose, fields with visible names, a named action and Close or Cancel. Folder administration and connection secrets belong on the home computer. Pairing shows the verification text before approval.
+- **Forms and dialogs:** A clear purpose, fields with visible names, a named action and Close or Cancel. Folder administration and connection secrets belong on the home computer. Pairing offers Media QR code, Owner QR code and manual entry. Android offers Scan QR code and shows the verification text before approval. Approval and the Android confirmation identify the access level.
 
 - **Phone storage:** Close at the top; explanation of phone copies; current transfer status; Keep the full home library; Music/Movies/TV selection; Add files from phone; Watch a phone folder with removable watch choices; Sync now; Direct Wi-Fi or USB with an optional private address, Find computer addresses and Save connection and sync; then per-file transfer states. Removing a phone entry preserves its original and any completed computer copy.
 

@@ -143,6 +143,9 @@ pub fn router(state: State) -> Router {
         .route("/api/v1/admin/roots/{id}", delete(remove_root))
         .route("/api/v1/admin/scan", post(scan))
         .route("/api/v1/admin/settings", get(settings).put(save_settings))
+        .route("/api/v1/admin/owner-invitation", post(owner_invitation))
+        .route("/api/v1/admin/pending/{id}/approve-owner", post(approve_owner))
+        .route("/api/v1/pairing/owner-request", post(owner_request))
         .route("/api/v1/admin/invitations", post(invitation))
         .route("/api/v1/admin/pending", get(pending))
         .route("/api/v1/admin/pending/{id}/approve", post(approve))
@@ -174,6 +177,8 @@ async fn guard(
     request: axum::extract::Request,
     next: axum::middleware::Next,
 ) -> Response {
+    let pairing = request.uri().path().starts_with("/api/v1/pairing/")
+        || matches!(request.uri().path(), "/api/v1/admin/owner-invitation" | "/api/v1/admin/invitations");
     let game_page = request.uri().path() == "/games/index.html";
     let headers = request.headers();
     let host = headers
@@ -207,6 +212,7 @@ async fn guard(
     drop(config);
     let mut response = next.run(request).await;
     let h = response.headers_mut();
+    if pairing { h.insert(header::CACHE_CONTROL, "no-store".parse().unwrap()); }
     h.insert("x-content-type-options", "nosniff".parse().unwrap());
     h.insert("referrer-policy", "no-referrer".parse().unwrap());
     h.insert("x-frame-options", if game_page { "SAMEORIGIN" } else { "DENY" }.parse().unwrap());
@@ -249,6 +255,8 @@ async fn desktop_sessions(S(state): S<State>, headers: HeaderMap, body: Bytes) -
     // Bind the local handoff to this request without forwarding the owner cookie.
     let stamp = now();
     let payload = std::str::from_utf8(&body).map_err(bad)?;
+    let resets_pairing = serde_json::from_str::<Value>(payload).ok()
+        .is_some_and(|v| matches!(v["op"].as_str(), Some("issue" | "revoke")));
     let proof = hash(&format!("sessions:{}:{stamp}:{}", state.owner, hash(payload)));
     let response = reqwest::Client::builder()
         .no_proxy()
@@ -269,6 +277,9 @@ async fn desktop_sessions(S(state): S<State>, headers: HeaderMap, body: Bytes) -
     }
     let status = response.status();
     let bytes = response.bytes().await.map_err(|_| unavailable())?;
+    if status.is_success() && resets_pairing {
+        state.db.lock().unwrap().execute("DELETE FROM owner_qr", []).map_err(bad)?;
+    }
     Ok((status, [(header::CACHE_CONTROL, "no-store"), (header::CONTENT_TYPE, "application/json")], bytes).into_response())
 }
 
@@ -422,6 +433,83 @@ async fn save_settings(
     )
     .into_response())
 }
+// Only the local Windows owner can create an owner invitation. Never put the
+// companion's redeemable code in the QR image or expose it before approval.
+async fn owner_invitation(S(state): S<State>, headers: HeaderMap) -> ApiResult {
+    let url = state.config.read().await.public_url.clone();
+    write_owner(&state, &headers)?;
+    if !url.starts_with("https://") || !state.dir.join("listening-inbox.enabled").is_file() {
+        return Err(bad("Set the secure address and enable Sessions before pairing an owner."));
+    }
+    let response = desktop_sessions(S(state.clone()), headers, Bytes::from_static(br#"{"op":"issue"}"#)).await?;
+    let bytes = axum::body::to_bytes(response.into_body(), 4096).await.map_err(bad)?;
+    let result: Value = serde_json::from_slice(&bytes).map_err(bad)?;
+    let expires = result["expires"].as_i64().unwrap_or_default().min(now() + 300);
+    if result["enabled"] != true || expires <= now() {
+        return Err(bad("Enable Sessions on this computer before pairing an owner."));
+    }
+    let ticket = secret();
+    let code = text(&result, "code", 24)?;
+    state.db.lock().unwrap().execute(
+        "INSERT OR REPLACE INTO owner_qr(slot,ticket_hash,owner_code,expires) VALUES(1,?1,?2,?3)",
+        rusqlite::params![hash(&ticket), code, expires],
+    ).map_err(bad)?;
+    Ok(Json(json!({"ticket":ticket,"public_url":url,"expires_in":expires-now()})).into_response())
+}
+
+async fn owner_request(S(state): S<State>, headers: HeaderMap, Json(body): Json<Value>) -> ApiResult {
+    limited(&state, "pairing", 20, 60)?;
+    let ticket = text(&body, "ticket", 64)?;
+    let name = text(&body, "name", 80)?;
+    if name.is_empty() { return Err(bad("Give this device a name.")); }
+    let existing = if headers.contains_key(header::AUTHORIZATION) {
+        Some(auth(&state, &headers)?)
+    } else { None };
+    let id = format!("{}-owner", &secret()[..56]);
+    let poll = secret();
+    let changed = state.db.lock().unwrap().execute(
+        "UPDATE owner_qr SET ticket_hash=NULL,request_id=?1,poll_hash=?2,name=?3,existing_device=?4
+         WHERE ticket_hash=?5 AND expires>?6",
+        rusqlite::params![id,hash(&poll),name,existing,hash(ticket),now()],
+    ).map_err(bad)?;
+    if changed != 1 { return Err(bad("Create a fresh Owner QR code on Windows.")); }
+    Ok(Json(json!({"id":id,"poll":poll,"verification":&id[..6]})).into_response())
+}
+
+async fn approve_owner(S(state): S<State>, headers: HeaderMap, Path(id): Path<String>) -> ApiResult {
+    write_owner(&state, &headers)?;
+    let changed = state.db.lock().unwrap().execute(
+        "UPDATE owner_qr SET approved=1 WHERE request_id=?1 AND approved=0 AND expires>?2",
+        rusqlite::params![id,now()],
+    ).map_err(bad)?;
+    if changed != 1 { return Err(bad("This owner request has expired.")); }
+    Ok(Json(json!({"ok":true})).into_response())
+}
+
+fn claim_owner(db: &mut rusqlite::Connection, id: &str, poll: &str) -> ApiResult {
+    let tx = db.transaction().map_err(bad)?;
+    let (approved, name, existing, code): (bool,String,Option<String>,String) = tx.query_row(
+        "SELECT approved,name,existing_device,owner_code FROM owner_qr
+         WHERE request_id=?1 AND poll_hash=?2 AND expires>?3",
+        rusqlite::params![id,hash(poll),now()],
+        |row| Ok((row.get(0)?,row.get(1)?,row.get(2)?,row.get(3)?)),
+    ).map_err(|_| bad("Owner pairing expired or was declined."))?;
+    if !approved { return Ok(Json(json!({"pending":true})).into_response()); }
+    let mut result = json!({"owner_code":code});
+    if let Some(device) = existing {
+        tx.query_row("SELECT 1 FROM devices WHERE id=?1 AND revoked=0", [device], |_| Ok(()))
+            .map_err(|_| unauthorized())?;
+    } else {
+        let token = secret();
+        tx.execute("INSERT INTO devices(id,name,token_hash,created) VALUES(?1,?2,?3,?4)",
+            rusqlite::params![secret(), name, hash(&token), now()]).map_err(bad)?;
+        result["token"] = json!(token);
+    }
+    tx.execute("DELETE FROM owner_qr WHERE request_id=?1", [id]).map_err(bad)?;
+    tx.commit().map_err(bad)?;
+    Ok(Json(result).into_response())
+}
+
 async fn invitation(S(state): S<State>, headers: HeaderMap) -> ApiResult {
     write_owner(&state, &headers)?;
     // One uniformly random letter for each four bits, without digits or I, L, O.
@@ -477,6 +565,9 @@ async fn pair_claim(S(state): S<State>, Json(body): Json<Value>) -> ApiResult {
     let id = text(&body, "id", 64)?;
     let poll = text(&body, "poll", 64)?;
     limited(&state, &format!("claim:{id}"), 45, 60)?;
+    if id.ends_with("-owner") {
+        return claim_owner(&mut state.db.lock().unwrap(), id, poll);
+    }
     let db = state.db.lock().unwrap();
     let record: Option<(String, String, String)> = db
         .query_row(
@@ -512,13 +603,15 @@ async fn pending(S(state): S<State>, headers: HeaderMap) -> ApiResult {
     let db = state.db.lock().unwrap();
     let mut q = db
         .prepare(
-            "SELECT id,name FROM pending WHERE expires>?1 AND approved_token='' ORDER BY rowid",
+            "SELECT id,name,0 FROM pending WHERE expires>?1 AND approved_token=''
+             UNION ALL SELECT request_id,name,1 FROM owner_qr
+             WHERE request_id IS NOT NULL AND expires>?1 AND approved=0",
         )
         .map_err(bad)?;
     let rows: Vec<Value> = q
         .query_map([now()], |r| {
             let id: String = r.get(0)?;
-            Ok(json!({"verification":&id[..6],"id":id,"name":r.get::<_,String>(1)?}))
+            Ok(json!({"verification":&id[..6],"id":id,"name":r.get::<_,String>(1)?,"owner":r.get::<_,bool>(2)?}))
         })
         .map_err(bad)?
         .filter_map(Result::ok)
@@ -555,7 +648,7 @@ async fn reject(S(state): S<State>, headers: HeaderMap, Path(id): Path<String>) 
         .db
         .lock()
         .unwrap()
-        .execute("DELETE FROM pending WHERE id=?1", [id])
+        .execute(if id.ends_with("-owner") { "DELETE FROM owner_qr WHERE request_id=?1" } else { "DELETE FROM pending WHERE id=?1" }, [id])
         .map_err(bad)?;
     Ok(Json(json!({"ok":true})).into_response())
 }

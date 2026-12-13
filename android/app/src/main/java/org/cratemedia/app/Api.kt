@@ -43,9 +43,10 @@ object Api {
     fun client(direct:String?=null):okhttp3.OkHttpClient = okhttp3.OkHttpClient.Builder()
         .followRedirects(false).followSslRedirects(false).connectTimeout(10,java.util.concurrent.TimeUnit.SECONDS).readTimeout(30,java.util.concurrent.TimeUnit.SECONDS)
         .dns(object:okhttp3.Dns { override fun lookup(hostname:String):List<java.net.InetAddress> = if(!direct.isNullOrBlank()&&hostname==URI(Vault.server).host) listOf(java.net.InetAddress.getByName(direct)) else okhttp3.Dns.SYSTEM.lookup(hostname) }).build()
-    fun call(path:String,method:String="GET",body:okhttp3.RequestBody?=null,direct:String?=null,extra:Map<String,String> = emptyMap()):okhttp3.Response {
+    fun call(path:String,method:String="GET",body:okhttp3.RequestBody?=null,direct:String?=null,extra:Map<String,String> = emptyMap(),server:String=Vault.server):okhttp3.Response {
         require(path.startsWith("/api/v1/")&&!path.contains(".."))
-        val r=okhttp3.Request.Builder().url(Vault.server+path).method(method,body)
+        require(server == Vault.server || path.startsWith("/api/v1/pairing/"))
+        val r=okhttp3.Request.Builder().url(server+path).method(method,body)
         if(!path.startsWith("/api/v1/pairing/"))r.header("Authorization","Bearer "+Vault.token)
         extra.forEach{(k,v)->r.header(k,v)}
         val response=client(direct).newCall(r.build()).execute()

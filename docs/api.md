@@ -4,6 +4,8 @@ Base: `https://your-server/api/v1`. JSON requests use `Content-Type: application
 
 ## Pairing
 
+Android QR payloads are local JSON with crate=1, server, access (media or owner) and ticket. Media uses the ordinary invitation below. An unlocked Windows owner creates a separate owner ticket at POST /admin/owner-invitation. POST /pairing/owner-request takes ticket and name, optionally with an existing media bearer credential for the same server. A one-time poll secret and request ID identify the claim. Only POST /admin/pending/{id}/approve-owner approves that request. After approval, POST /pairing/claim returns owner_code for the existing Sessions exchange and a media token only for a new device. Replacing, declining, claiming or expiring the ticket ends its use.
+
 The owner creates a five-minute, single-use invitation from the local Server page. `POST /pairing/request` with `{ "code": "...", "name": "My phone" }` returns an `id`, a secret `poll` value, and `verification` text to compare with the computer. A pending request grants no library access.
 
 After the owner approves it locally, `POST /pairing/claim` with `{ "id": "...", "poll": "..." }` returns `token` and `device_id` once. Until then it returns `{ "pending": true }`. The browser receives a Secure, HttpOnly, SameSite=Strict device cookie. Native clients protect their bearer token in device storage. The server stores a hash of active device tokens; the short-lived approved claim retains its token only until claim or expiration. Codes, claims and device access can expire or be revoked.

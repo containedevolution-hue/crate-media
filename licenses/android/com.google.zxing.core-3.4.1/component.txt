@@ -1,0 +1,3 @@
+com.google.zxing:core:3.4.1
+See included archive notices and upstream Maven source.
+Source: https://repo.maven.apache.org/maven2/com/google/zxing/core/3.4.1/core-3.4.1-sources.jar

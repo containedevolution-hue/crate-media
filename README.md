@@ -10,7 +10,7 @@
 
 ## How you use it
 
-- To connect a private assistant, follow [Sessions setup](docs/install.md#sessions). First pair the phone through **Server → Create pairing code** and approve it on Windows. Then in Android **Connection**, choose **Owner access** and use a fresh code from **Sessions → Owner access → Create code** in the Windows Crate media window. Only give an owner code to your own device. It allows reading Codex conversations, sending work to your computer and responding to supported command approvals.
+- To connect a private assistant, follow [Sessions setup](docs/install.md#sessions). On Windows choose **Sessions → Owner access → Owner QR code**. On Android tap **Scan QR code** on the first pairing screen or in **Connection** if media already works. Match the text and choose **Approve owner** on Windows. The phone confirms owner access and opens Sessions. You can also enter codes manually as described in the setup guide. Only give an owner code to your own device. It allows reading Codex conversations, sending work to your computer and responding to supported command approvals.
 
 - On Windows open **Crate media** from Start and choose **Sessions** beside **Music**. Choose **Conversations** for your chats, **Replies** for playback or **Owner access** to pair a phone or revoke owner access. **Settings** lets you choose a workspace, speech speed and automatic reading or announce and wait. The collector keeps working when you close the browser. Keep the browser open for spoken playback.
 
@@ -34,7 +34,7 @@
 
 - Open a title's **Edit details** to supply its title, artwork or other information yourself. A local `poster.jpg`, `cover.jpg` or `folder.jpg` beside your media can provide initial artwork. No online artwork service is needed.
 
-- For your phone, finish the secure address setup first. Install **Crate-media-Android.apk** from Downloads. In the Windows **Server** page, create a pairing code. Enter the HTTPS address and code in Android. Compare the short verification text on both devices, then approve the phone on the computer. Pair another computer by opening that same HTTPS address in its browser. Device approvals happen only on the home computer.
+- For your phone, finish the secure address setup first. Install **Crate-media-Android.apk** from Downloads. On the Windows **Server** page, choose **Media QR code** for shared devices or **Owner QR code** for your own phone with Sessions. Tap **Scan QR code** on Android and allow camera access. For manual entry choose **Create pairing code** and enter the address and code on Android. Compare the short verification text on both devices, then approve the phone on the computer. Pair another computer by opening that same HTTPS address in its browser. Device approvals happen only on the home computer.
 
 - In the player, choose audio, subtitles and quality when needed. **Original** asks for direct playback when the device supports it. Otherwise the computer prepares a compatible stream. Changing position in a prepared stream starts a fresh stream from that point. Playback begins after a small buffer; it does not download your entire collection.
 

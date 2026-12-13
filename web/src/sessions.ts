@@ -94,11 +94,15 @@ async function show(name: string) {
 
 async function ownerAccess(host: HTMLElement) {
     const box = panel(host, 'Owner access');
-    section(box, '<p>Only pair your own phone. Owner access lets it read private conversations, send instructions and review approvals.</p><p>If Android asks for a media pairing code, use Server → Create pairing code first and approve the phone. Then open Connection → Owner access on Android and enter the 16-character code below.</p>');
+    section(box, '<p>Only pair your own phone. Owner access lets it read private conversations, send instructions and review approvals.</p><p>Choose Owner QR code to connect media and Sessions together. On Android choose Scan QR code, then match the text and approve here. For manual entry, pair media through Server first, then use Connection → Owner access on Android.</p>');
     const count = section(box);
     const code = section(box, '', 'pair-number');
     const info = section(box);
     const controls = actions(box);
+    section(controls, '<button class="primary" data-owner-invite>Owner QR code</button>').firstElementChild!.addEventListener('click', () => { secret = ''; code.textContent = ''; info.textContent = ''; });
+    const invitation = section(box);
+    invitation.id = 'invitation';
+    section(box).id = 'pending';
     let secret = '';
     function update(data: Data) {
         count.textContent = data.count + (data.count === 1 ? ' owner device' : ' owner devices');
@@ -116,6 +120,7 @@ async function ownerAccess(host: HTMLElement) {
         schedule(box, poll, 3000);
     }
     button(controls, 'Create code', async () => {
+        invitation.replaceChildren();
         const state = await request({op:'issue'});
         version++;
         secret = state.code;
@@ -124,6 +129,7 @@ async function ownerAccess(host: HTMLElement) {
     button(controls, 'Revoke access', async () => {
         if (!confirm('Disconnect every Sessions owner device and cancel the current code?')) return;
         const state = await request({op:'revoke'});
+        invitation.replaceChildren();
         version++;
         secret = '';
         update(state);

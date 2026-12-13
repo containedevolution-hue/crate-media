@@ -166,6 +166,10 @@ Exact Maven coordinates and license notices for the native APK.
 
 - **com.google.guava:listenablefuture:9999.0-empty-to-avoid-conflict-with-guava** — See included archive notices and upstream Maven source.; [source archive](https://repo.maven.apache.org/maven2/com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava-sources.jar).
 
+- **com.google.zxing:core:3.4.1** — See included archive notices and upstream Maven source.; [source archive](https://repo.maven.apache.org/maven2/com/google/zxing/core/3.4.1/core-3.4.1-sources.jar).
+
+- **com.journeyapps:zxing-android-embedded:4.3.0** — The Apache License, Version 2.0 (https://github.com/journeyapps/zxing-android-embedded/blob/master/COPYING); [source archive](https://repo.maven.apache.org/maven2/com/journeyapps/zxing-android-embedded/4.3.0/zxing-android-embedded-4.3.0-sources.jar).
+
 - **com.squareup.okhttp3:okhttp:4.12.0** — The Apache Software License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0.txt); [source archive](https://repo.maven.apache.org/maven2/com/squareup/okhttp3/okhttp/4.12.0/okhttp-4.12.0-sources.jar).
 
 - **com.squareup.okio:okio-jvm:3.6.0** — The Apache Software License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0.txt); [source archive](https://repo.maven.apache.org/maven2/com/squareup/okio/okio-jvm/3.6.0/okio-jvm-3.6.0-sources.jar).
