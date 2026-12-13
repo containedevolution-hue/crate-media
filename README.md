@@ -12,7 +12,7 @@
 
 - To connect a private assistant, follow [Sessions setup](docs/install.md#sessions). On Windows choose **Sessions → Owner access → Owner QR code**. On Android tap **Scan QR code** on the first pairing screen or in **Connection** if media already works. Match the text and choose **Approve owner** on Windows. The phone confirms owner access and opens Sessions. You can also enter codes manually as described in the setup guide. Only give an owner code to your own device. It allows reading Codex conversations, sending work to your computer and responding to supported command approvals.
 
-- On Windows open **Crate media** from Start and choose **Sessions** beside **Music**. Choose **Conversations** for your chats, **Replies** for playback or **Owner access** to pair a phone or revoke owner access. **Settings** lets you choose a workspace, speech speed and automatic reading or announce and wait. The collector keeps working when you close the browser. Keep the browser open for spoken playback.
+- On Windows open **Crate media** from Start and choose **Sessions** in the top navigation. Choose **Conversations** for your chats, **Replies** for playback or **Owner access** to pair a phone or revoke owner access. **Settings** lets you choose a workspace, speech speed and automatic reading or announce and wait. The collector keeps working when you close the browser. Keep the browser open for spoken playback.
 
 - Open **Sessions**. Follow conversations for new answers, or choose **New session**. Type or **Dictate**, check the destination and words with **Review**, then press **Send**. Sending follows that conversation. **Unfollow** stops collecting future replies. **Archive** archives the conversation in Codex. A request requiring your attention appears in the session and on the conversation list. Inspect the command and working folder before choosing **Approve once** or **Decline**. Other prompts and work started in another client may require the original computer or app.
 
@@ -28,9 +28,9 @@
 
 - On Windows, download and run **Crate-media-Setup.exe**. Approve the Windows administrator prompt. The installer uses FFmpeg already installed on the computer, or installs it through Windows Package Manager. It downloads Caddy for secure connections. The browser player is included. See [installation and internet connection](docs/install.md).
 
-- Open **Crate media** from the Windows Start menu. Open **Server → Choose a folder** and choose **Movies**, **TV Shows** or **Music**. If Windows has not allowed the background service to read a private folder, use **Add media folders** in the Start menu. That helper grants read access only to the folder you select.
+- Open **Crate media** from the Windows Start menu. Open **Server** and choose **Add movies**, **Add TV shows**, **Add music** or **Add games**. If Windows has not allowed the background service to read a private folder, use **Add media folders** in the Start menu. That helper grants read access only to the folder you select.
 
-- Use **Home**, **Movies**, **TV Shows**, **Music** and **Search** to browse. Choose a title, then **Play** or **Resume**. Shows are grouped by show and season. For reliable automatic grouping, keep each show in its own folder and include an episode number such as `S01E02` in each file name. Music uses the artist, album and track information already inside each song when available.
+- Use **Home**, **Movies**, **TV Shows**, **Music**, **Games** and **Search** to browse. Choose a title, then **Play** or **Resume**. Shows are grouped by show and season. For reliable automatic grouping, keep each show in its own folder and include an episode number such as `S01E02` in each file name. Music uses the artist, album and track information already inside each song when available.
 
 - Open a title's **Edit details** to supply its title, artwork or other information yourself. A local `poster.jpg`, `cover.jpg` or `folder.jpg` beside your media can provide initial artwork. No online artwork service is needed.
 
@@ -62,7 +62,7 @@
 
 - Music playlists, a play queue, previous and next, shuffle and repeat. Android music continues with the screen locked and supplies system media, Bluetooth and notification controls. Android pauses video when the app leaves the foreground.
 
-- Shared playback progress and **Continue watching** across your approved devices. This first release has one owner and one shared library rather than separate viewer profiles.
+- Shared playback progress and **Continue watching** across your approved devices. The collection has one owner and one shared library rather than separate viewer profiles.
 
 - Local server controls for folders, scanning, pairing, approving and revoking devices, and the secure address. Revoking a device stops its active streams and prevents further access.
 
@@ -88,7 +88,7 @@
 
 - Sessions uses the current Windows profile and its signed-in Codex account. Each home computer serves one active owner workspace at a time. Use separate Windows profiles for separate owners. Sign out and revoke owner devices before switching profiles. New profiles start with empty dictionaries. The private dictionary, waiting replies, saved progress and protected provider keys stay under the Windows profile. Applied library edits are visible to people with media access. Lyrics stay in the owner's private collection. Assistant providers and Android speech services have their own data practices.
 
-- Original media stays in its selected folders. Crate media reads it in place. Phone uploads create additional originals in the computer's private Crate media data folder under **incoming**, grouped into movies, TV and music. Back up that folder too. It appears as a media folder on the Server page after the first completed copy. Editing a title, changing artwork, removing a folder or uninstalling the program does not rewrite or delete the original files.
+- Original media stays in its selected folders. Crate media reads it in place. Phone uploads create additional originals in the computer's private Crate media data folder under **incoming**, grouped into movies, TV, music and games. Back up that folder too. It appears as a media folder on the Server page after the first completed copy. Editing a title, changing artwork, removing a folder or uninstalling the program does not rewrite or delete the original files.
 
 - Library details, artwork copies, playlists, progress, approved devices and private connection settings are kept on your home computer. Temporary prepared streams are kept separately and removed after playback expires. The default cache allowance is 2 GB; exceeding it ends prepared streams so the temporary cache can be cleared.
 

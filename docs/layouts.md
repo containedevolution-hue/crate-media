@@ -6,7 +6,7 @@ These are the reusable layouts for the browser and Android interfaces. Use the s
 
 - **Poster card:** Artwork or a title initial, a progress strip when partly watched, then title and a short supporting line. Movies and shows use portrait artwork. Music albums and artists use square artwork. Selecting the card opens the relevant title or group.
 
-- **Shelf:** Section title above a horizontal row of cards. Home uses Continue watching, Movies, TV shows and Music. A shelf with no items is omitted. An empty collection has a short heading and an Add or Choose folders action when available.
+- **Shelf:** Section title above a horizontal row of cards. Home uses Continue watching, Movies, TV shows, Music and Games. A shelf with no items is omitted. An empty collection has a short heading and an Add or Choose folders action when available.
 
 - **Collection grid:** Page heading followed by consistent cards. TV show cards open episodes, with All seasons and one choice per season. Album and artist cards open songs. Search has its input above results.
 
