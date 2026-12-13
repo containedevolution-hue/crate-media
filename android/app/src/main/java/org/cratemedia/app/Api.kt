@@ -34,6 +34,9 @@ object Vault {
     var token:String
         get()=try{val data=Base64.decode(prefs.getString("credential","")?:"",Base64.NO_WRAP);if(data.size<13)"" else Cipher.getInstance("AES/GCM/NoPadding").run{init(Cipher.DECRYPT_MODE,key(),GCMParameterSpec(128,data.copyOfRange(0,12)));String(doFinal(data.copyOfRange(12,data.size)),Charsets.UTF_8)}}catch(_:Exception){""}
         set(value){val c=Cipher.getInstance("AES/GCM/NoPadding");c.init(Cipher.ENCRYPT_MODE,key());val data=c.iv+c.doFinal(value.toByteArray(Charsets.UTF_8));prefs.edit().putString("credential",Base64.encodeToString(data,Base64.NO_WRAP)).apply()}
+    var ownerToken:String
+        get()=try{val data=Base64.decode(prefs.getString("sessions","")?:"",Base64.NO_WRAP);if(data.size<13)"" else Cipher.getInstance("AES/GCM/NoPadding").run{init(Cipher.DECRYPT_MODE,key(),GCMParameterSpec(128,data.copyOfRange(0,12)));String(doFinal(data.copyOfRange(12,data.size)),Charsets.UTF_8)}}catch(_:Exception){""}
+        set(value){val c=Cipher.getInstance("AES/GCM/NoPadding");c.init(Cipher.ENCRYPT_MODE,key());val data=c.iv+c.doFinal(value.toByteArray(Charsets.UTF_8));prefs.edit().putString("sessions",Base64.encodeToString(data,Base64.NO_WRAP)).apply()}
 }
 object Api {
     fun normalized(value:String):String {val uri=URI(value.trim());require(uri.scheme=="https"&&!uri.host.isNullOrBlank()&&uri.userInfo==null&&(uri.path.isNullOrEmpty()||uri.path=="/")&&uri.query==null&&uri.fragment==null){"Enter your home server's https:// address."};return value.trim().trimEnd('/')}

@@ -48,11 +48,14 @@ The portable ZIP contains the server, browser player, manuals and installation h
 
 The portable ZIP does not include FFmpeg or Caddy, an already configured internet address, or an automatic background service. Use the installer for the ordinary setup.
 
-## Optional Listening Inbox connection
+## Sessions
 
-On a computer running Listening Inbox, the owner can enable its phone connection by placing an empty file named `listening-inbox.enabled` in the Crate media data folder and restarting the CrateMedia service. Remove that file and restart to turn the connection off. Restarting interrupts streams.
+1. Pair Android with Crate media normally. On the computer, sign into Codex in your personal Windows profile. The optional companion requires Python 3.11 or newer with Tk, Windows and internet access for its dependencies. Run the included **scripts/sessions/install.ps1** in PowerShell as that user. It places the companion in your local Listening Inbox folder and starts it at sign-in. Close the previous companion and sign out of Windows and back in after an upgrade. A computer running an older Listening Inbox uses its existing database.
+2. To share the secure address, place an empty file named `listening-inbox.enabled` in the Crate media data folder and restart the CrateMedia service. Existing owners who already enabled this connection can skip this step. Removing that file and restarting disconnects the service. A restart interrupts streaming.
+3. Open **Crate Sessions** from Start. **Workspace** chooses the folder for new Codex conversations. The default is a private Workspace folder. In **Owner access**, create a one-time code valid for five minutes. Open Android **Connection → Owner access** and enter it. Never give this code to a media guest. Windows must stay signed in and awake.
+4. For an optional local MCP connection, enable MCP under **Sessions → Connections**. In your assistant's local server settings choose standard input and output. Use the Python program in your local Listening Inbox folder under **app → .venv → Scripts → python.exe** and pass the full path to **app → media_tools.py** as the single argument. The server exposes media search and proposals only. Review pending changes in **Connections**. Disable MCP to stop tool access. Keep API keys out of assistant messages.
+5. To move to another owner, revoke all owner devices, close the companion and sign out of Windows. The next owner uses their own Windows profile, Codex account, companion installation and owner codes. Media permissions and copies on the phone are managed separately.
 
-Listening Inbox uses the same secure address. Open **Phone access** in Listening Inbox on Windows to create its own pairing code. A Crate media device approval gives no access to your replies. Choose **Revoke access** in Listening Inbox to disconnect that phone.
 
 ## Updating phone storage and syncing
 

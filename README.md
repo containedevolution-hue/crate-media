@@ -10,6 +10,20 @@
 
 ## How you use it
 
+- To connect a private assistant, follow [Sessions setup](docs/install.md#sessions). In Android **Connection**, choose **Owner access** and use a fresh code from **Crate Sessions** on Windows. Only give an owner code to your own device. It allows reading Codex conversations, sending work to your computer and responding to supported command approvals.
+
+- Open **Sessions**. Follow conversations for new answers, or choose **New session**. Type or **Dictate**, check the destination and words with **Review**, then press **Send**. Sending follows that conversation. **Unfollow** stops collecting future replies. **Archive** archives the conversation in Codex. A request requiring your attention appears in the session and on the conversation list. Inspect the command and working folder before choosing **Approve once** or **Decline**. Other prompts and work started in another client may require the original computer or app.
+
+- Connect an earpiece and choose **Start listening**. The default pauses playing media while each answer is read. **Settings** lets you lower media volume, announce the name and wait for Play, show a notification, or collect silently. Set a different choice inside any conversation. Use **Replies** to revisit an answer. Android notification settings, battery limits and audio routing affect delivery. Choose **Stop** to end listening.
+
+- Tap **Voice command** and say “Open” and a session name, “New session”, “Define” and a term, “Play”, “Pause”, “Previous”, “Next”, “Repeat” or “Stop”. A matched name opens a conversation from the loaded list. Headsets that send a Next command can use the button action you choose in Settings. Dictation and commands use your installed speech recognizer. Activate them with the button.
+
+- In **Dictionary**, search by term or meaning, filter by subject, hear a definition or save a short explanation with one discussion reference. Reading a definition during a reply returns to the interrupted sentence.
+
+- In **Connections**, choose the built-in device voice or supply an ElevenLabs key and select a voice. ElevenLabs receives spoken text. OpenRouter receives the selected text or media details when you request a summary or description. These optional services can incur charges. Enter your own credentials only on a trusted owner device. Disconnect a provider to remove its stored key. Enable **MCP** (Model Context Protocol) to let a configured local assistant search media and submit edits. Review suggestions before applying them. Supply artwork or lyrics you can use.
+
+- Choose **Settings → Sign out of Sessions** to clear private access on this phone. If the phone is offline or lost, **Owner access → Revoke access** on Windows disconnects all owner devices. Your media library has separate pairing and storage.
+
 - On Windows, download and run **Crate-media-Setup.exe**. Approve the Windows administrator prompt. The installer uses FFmpeg already installed on the computer, or installs it through Windows Package Manager. It downloads Caddy for secure connections. The browser player is included. See [installation and internet connection](docs/install.md).
 
 - Open **Crate media** from the Windows Start menu. Open **Server → Choose a folder** and choose **Movies**, **TV Shows** or **Music**. If Windows has not allowed the background service to read a private folder, use **Add media folders** in the Start menu. That helper grants read access only to the folder you select.
@@ -55,6 +69,8 @@
 - No direct connection to a Contained Evolution app or tool is included. The [versioned API](docs/api.md) allows a future player to connect with the same device approval process.
 
 ## Your work
+
+- Sessions uses the current Windows profile and its signed-in Codex account. Each home computer serves one active owner workspace at a time. Use separate Windows profiles for separate owners. Sign out and revoke owner devices before switching profiles. New profiles start with empty dictionaries. The private dictionary, waiting replies, saved progress and protected provider keys stay under the Windows profile. Applied library edits are visible to people with media access. Lyrics stay in the owner's private collection. Assistant providers and Android speech services have their own data practices.
 
 - Original media stays in its selected folders. Crate media reads it in place. Phone uploads create additional originals in the computer's private Crate media data folder under **incoming**, grouped into movies, TV and music. Back up that folder too. It appears as a media folder on the Server page after the first completed copy. Editing a title, changing artwork, removing a folder or uninstalling the program does not rewrite or delete the original files.
 

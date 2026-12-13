@@ -21,3 +21,8 @@ These are the reusable layouts for the browser and Android interfaces. Use the s
 - **Phone storage:** Close at the top; explanation of phone copies; current transfer status; Keep the full home library; Music/Movies/TV selection; Add files from phone; Watch a phone folder with removable watch choices; Sync now; Direct Wi-Fi or USB with an optional private address, Find computer addresses and Save connection and sync; then per-file transfer states. Removing a phone entry preserves its original and any completed computer copy.
 
 All screens use charcoal, warm neutral text and red highlights. Artwork comes from the person's collection. No navy blue, externally hosted fonts, remote sample posters or invented library entries are used.
+
+- **Owner navigation** adds Sessions beside Android's On phone and Connection. Sessions, Dictionary, Connections and Settings share a horizontally scrolling selector and listening controls. Shared users see only the media navigation.
+- **Conversation row** shows the name, follow state and short distinguishing ID. The conversation opens with its name, actions, notification choice, messages, draft and send controls. Each approval shows the requesting session, folder, reason and command where provided.
+- **Dictionary entry** shows term and full name, definition, then one discussion reference. Read and Edit follow the definition. Subject filters and search use the same entry.
+- **Connection panel** shows provider name, what it receives, optional credential field and connect or disconnect action. The media proposal shows its title, field and proposed replacement before Apply or Reject.
