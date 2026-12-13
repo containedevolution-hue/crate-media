@@ -1,11 +1,8 @@
 package org.cratemedia.app
 
 import android.os.Build
-import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import com.journeyapps.barcodescanner.ScanContract
-import com.journeyapps.barcodescanner.ScanOptions
 import kotlinx.coroutines.*
 import org.json.JSONObject
 
@@ -14,13 +11,9 @@ internal fun rememberPairScanner(onMedia: () -> Unit, onOwner: () -> Unit): () -
     val scope = rememberCoroutineScope()
     var message by remember { mutableStateOf("") }
     var job by remember { mutableStateOf<Job?>(null) }
-    val launcher = rememberLauncherForActivityResult(ScanContract()) { result ->
-        val raw = result.contents
-        if (raw == null) {
-            if (result.originalIntent?.getBooleanExtra("MISSING_CAMERA_PERMISSION", false) == true)
-                message = "Allow camera access to scan, or use the manual pairing code."
-            return@rememberLauncherForActivityResult
-        }
+    var scanning by remember { mutableStateOf(false) }
+    if (scanning) PairScanner(onDismiss = { scanning = false }) { raw ->
+        scanning = false
         job = scope.launch {
             message = "Connecting to your home computer…"
             try {
@@ -88,8 +81,5 @@ internal fun rememberPairScanner(onMedia: () -> Unit, onOwner: () -> Unit): () -
                 TextButton(onClick = { close() }) { Text(if (job == null) "Done" else "Cancel") }
             })
     }
-    return {
-        launcher.launch(ScanOptions().setDesiredBarcodeFormats(ScanOptions.QR_CODE)
-            .setBeepEnabled(false).setPrompt("Scan the QR code on your Crate media computer"))
-    }
+    return { if (job == null) scanning = true }
 }
