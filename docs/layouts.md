@@ -2,7 +2,7 @@
 
 These are the reusable layouts for the browser and Android interfaces. Use the same control names and content order when adding another instance.
 
-- **Navigation:** Crate media identity, then Home, Movies, TV Shows, Music and Search. Browser Server controls appear only for the locally unlocked owner. Android Connection supplies the server address and pairing entry. Android On phone opens storage and transfer controls.
+- **Navigation:** Crate media identity, then Home, Movies, TV Shows, Music, Sessions for the unlocked Windows owner, and Search. Browser Server controls appear only for the locally unlocked owner. Android Connection supplies the server address and pairing entry. Android On phone opens storage and transfer controls.
 
 - **Poster card:** Artwork or a title initial, a progress strip when partly watched, then title and a short supporting line. Movies and shows use portrait artwork. Music albums and artists use square artwork. Selecting the card opens the relevant title or group.
 
@@ -22,7 +22,7 @@ These are the reusable layouts for the browser and Android interfaces. Use the s
 
 All screens use charcoal, warm neutral text and red highlights. Artwork comes from the person's collection. No navy blue, externally hosted fonts, remote sample posters or invented library entries are used.
 
-- **Owner navigation** adds Sessions beside Android's On phone and Connection. Sessions, Dictionary, Connections and Settings share a horizontally scrolling selector and listening controls. Shared users see only the media navigation.
+- **Owner navigation** adds Sessions beside Android's On phone and Connection. Sessions, Dictionary, Connections and Settings share a horizontally scrolling selector and listening controls. In the Windows owner view, Sessions uses the same chips as Music for Conversations, Replies, Dictionary, Connections, Settings and Owner access. Owner access keeps the device count, code and revoke action together. Shared users see only the media navigation.
 - **Conversation row** shows the name, follow state and short distinguishing ID. The conversation opens with its name, actions, notification choice, messages, draft and send controls. Each approval shows the requesting session, folder, reason and command where provided.
 - **Dictionary entry** shows term and full name, definition, then one discussion reference. Read and Edit follow the definition. Subject filters and search use the same entry.
 - **Connection panel** shows provider name, what it receives, optional credential field and connect or disconnect action. The media proposal shows its title, field and proposed replacement before Apply or Reject.

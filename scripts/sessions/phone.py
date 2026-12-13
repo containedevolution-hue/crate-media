@@ -60,6 +60,9 @@ def application(env, start):
     method = env["REQUEST_METHOD"]
     credential = env.get("HTTP_AUTHORIZATION", "")
     with closing(sqlite3.connect(ROOT / "inbox.sqlite", timeout=3)) as db:
+        if path == "/desktop" and method == "POST":
+            from sessions import desktop
+            return desktop(db, env, start, respond)
         if path == "/listening/v1/replies" and method == "POST":
             from sessions import handle
             return handle(db, env, start, respond)

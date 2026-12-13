@@ -10,13 +10,15 @@
 
 ## How you use it
 
-- To connect a private assistant, follow [Sessions setup](docs/install.md#sessions). In Android **Connection**, choose **Owner access** and use a fresh code from **Crate Sessions** on Windows. Only give an owner code to your own device. It allows reading Codex conversations, sending work to your computer and responding to supported command approvals.
+- To connect a private assistant, follow [Sessions setup](docs/install.md#sessions). In Android **Connection**, choose **Owner access** and use a fresh code from **Sessions → Owner access → Create code** in the Windows Crate media window. Only give an owner code to your own device. It allows reading Codex conversations, sending work to your computer and responding to supported command approvals.
+
+- On Windows open **Crate media** from Start and choose **Sessions** beside **Music**. Choose **Conversations** for your chats, **Replies** for playback or **Owner access** to pair a phone or revoke owner access. **Settings** lets you choose a workspace, speech speed and automatic reading or announce and wait. The collector keeps working when you close the browser. Keep the browser open for spoken playback.
 
 - Open **Sessions**. Follow conversations for new answers, or choose **New session**. Type or **Dictate**, check the destination and words with **Review**, then press **Send**. Sending follows that conversation. **Unfollow** stops collecting future replies. **Archive** archives the conversation in Codex. A request requiring your attention appears in the session and on the conversation list. Inspect the command and working folder before choosing **Approve once** or **Decline**. Other prompts and work started in another client may require the original computer or app.
 
 - Connect an earpiece and choose **Start listening**. The default pauses playing media while each answer is read. **Settings** lets you lower media volume, announce the name and wait for Play, show a notification, or collect silently. Set a different choice inside any conversation. Use **Replies** to revisit an answer. Android notification settings, battery limits and audio routing affect delivery. Choose **Stop** to end listening.
 
-- Tap **Voice command** and say “Open” and a session name, “New session”, “Define” and a term, “Play”, “Pause”, “Previous”, “Next”, “Repeat” or “Stop”. A matched name opens a conversation from the loaded list. Headsets that send a Next command can use the button action you choose in Settings. Dictation and commands use your installed speech recognizer. Activate them with the button.
+- On Windows, **Dictate** focuses your message for Windows + H. On Android, tap **Voice command** and say “Open” and a session name, “New session”, “Define” and a term, “Play”, “Pause”, “Previous”, “Next”, “Repeat” or “Stop”. A matched name opens a conversation from the loaded list. Headsets that send a Next command can use the button action you choose in Settings. Dictation and commands use your installed speech recognizer. Activate them with the button.
 
 - In **Dictionary**, search by term or meaning, filter by subject, hear a definition or save a short explanation with one discussion reference. Reading a definition during a reply returns to the interrupted sentence.
 

@@ -1,6 +1,7 @@
 """Private owner actions behind the existing HTTPS bridge."""
 import base64
 import hashlib
+import hmac
 import json
 import os
 from pathlib import Path
@@ -199,9 +200,9 @@ def action(db, data, token):
         return {}
     if op in ("queue","recent"):
         order = "WHERE heard=0 AND seq>? ORDER BY seq LIMIT 20" if op=="queue" else "ORDER BY seq DESC LIMIT 100"
-        rows = db.execute("SELECT seq,thread,name,body,position,heard FROM replies "+order, (int(data.get("after",0)),) if op=="queue" else ())
-        return {"rows":[dict(seq=i,thread=t,name=n,parts=spoken_parts(b),position=p,heard=h)
-                        for i,t,n,b,p,h in rows],"requests":approvals()}
+        rows = db.execute("SELECT seq,thread,name,body,position,heard,finished FROM replies "+order, (int(data.get("after",0)),) if op=="queue" else ())
+        return {"rows":[dict(seq=i,thread=t,name=n,parts=spoken_parts(b),position=p,heard=h,finished=stamp)
+                        for i,t,n,b,p,h,stamp in rows],"requests":approvals()}
     if op in providers.ACTIONS:
         return providers.dispatch(db,data)
     return conversations(db,data)
@@ -230,3 +231,52 @@ def handle(db, env, start, respond):
         return respond(start,"401 Unauthorized",{})
     except Exception:
         return respond(start,"400 Bad Request",{"error":"Action unavailable. Check the connection and session on the computer."})
+
+def desktop(db, env, start, respond):
+    try:
+        if env.get("REMOTE_ADDR") != "127.0.0.1" or env.get("HTTP_ORIGIN") or env.get("HTTP_X_FORWARDED_FOR"):
+            raise PermissionError
+        stamp = int(env.get("HTTP_X_CRATE_TIME","0"))
+        if abs(time.time()-stamp)>30:
+            raise PermissionError
+        directory = Path(os.getenv("CRATE_MEDIA_DATA") or Path(os.environ["ProgramData"])/"Crate media")
+        key = (directory/"owner.key").read_text().strip()
+        body = env["wsgi.input"].read(262144).decode()
+        proof = digest(f"sessions:{key}:{stamp}:{digest(body)}")
+        if not hmac.compare_digest(proof,env.get("HTTP_X_CRATE_PROOF","")):
+            raise PermissionError
+        data = json.loads(body)
+        op = data["op"]
+        if op in ("owner","issue","revoke"):
+            if op == "revoke":
+                revoke(db)
+                with db:
+                    db.execute("UPDATE phone SET code_hash=NULL, expires=NULL, key_hash=NULL")
+            code = issue(db) if op=="issue" else None
+            count = db.execute("SELECT count(*) FROM owners").fetchone()[0]
+            expiry = db.execute("SELECT expires FROM invitation WHERE hash IS NOT NULL").fetchone()
+            result = dict(count=count,code=code,expires=expiry[0] if expiry else 0,
+                          enabled=(directory/"listening-inbox.enabled").is_file())
+        elif op in ("settings","saveSettings"):
+            workspace = ROOT / "workspace.txt"
+            if op=="saveSettings":
+                folder = data["workspace"].strip()
+                if folder:
+                    path = Path(folder.removeprefix("\\\\?\\"))
+                    if not path.is_absolute() or path.drive.startswith(chr(92)) or not path.is_dir():
+                        return respond(start,"400 Bad Request",{"error":"Choose an existing local folder."})
+                    workspace.write_text(str(path),encoding="utf-8")
+                with db:
+                    db.execute("UPDATE preferences SET automatic=? WHERE id=1",(int(data["automatic"] is True),))
+            result = dict(workspace=workspace.read_text(encoding="utf-8-sig").strip() if workspace.exists() else "",
+                          automatic=bool(db.execute("SELECT automatic FROM preferences WHERE id=1").fetchone()[0]))
+        elif op in ("queue","progress","recent","speech","summary"):
+            result = action(db,data,None)
+        else:
+            with lock:
+                result = action(db,data,None)
+        return respond(start,"200 OK",result)
+    except PermissionError:
+        return respond(start,"403 Forbidden",{})
+    except Exception:
+        return respond(start,"400 Bad Request",{"error":"Could not complete this action. Check the session or provider connection."})

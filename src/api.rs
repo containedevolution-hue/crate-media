@@ -136,6 +136,7 @@ pub fn router(state: State) -> Router {
         .merge(crate::transfers::routes())
         .route("/api/v1/status", get(status))
         .route("/api/v1/admin/unlock", post(unlock))
+        .route("/api/v1/admin/sessions", post(desktop_sessions))
         .route("/api/v1/admin/status", get(admin_status))
         .route("/api/v1/admin/directories", get(directories))
         .route("/api/v1/admin/roots", get(roots).post(add_root))
@@ -234,6 +235,41 @@ async fn unlock(S(state): S<State>, headers: HeaderMap, Json(body): Json<Value>)
     )
         .into_response())
 }
+async fn desktop_sessions(S(state): S<State>, headers: HeaderMap, body: Bytes) -> ApiResult {
+    write_owner(&state, &headers)?;
+    if !local_origin(&headers) || body.len() > 262144 {
+        return Err(bad("Use the local Crate media window."));
+    }
+    let unavailable = || ApiError(
+        StatusCode::SERVICE_UNAVAILABLE,
+        "Sessions is unavailable. Check that the background collector is installed and running.".into(),
+    );
+    // Bind the local handoff to this request without forwarding the owner cookie.
+    let stamp = now();
+    let payload = std::str::from_utf8(&body).map_err(bad)?;
+    let proof = hash(&format!("sessions:{}:{stamp}:{}", state.owner, hash(payload)));
+    let response = reqwest::Client::builder()
+        .no_proxy()
+        .redirect(reqwest::redirect::Policy::none())
+        .timeout(std::time::Duration::from_secs(55))
+        .build()
+        .map_err(|_| unavailable())?
+        .post("http://127.0.0.1:43822/desktop")
+        .header("x-crate-time", stamp.to_string())
+        .header("x-crate-proof", proof)
+        .header(header::CONTENT_TYPE, "application/json")
+        .body(body)
+        .send()
+        .await
+        .map_err(|_| unavailable())?;
+    if response.status() == StatusCode::NOT_FOUND {
+        return Err(unavailable());
+    }
+    let status = response.status();
+    let bytes = response.bytes().await.map_err(|_| unavailable())?;
+    Ok((status, [(header::CACHE_CONTROL, "no-store"), (header::CONTENT_TYPE, "application/json")], bytes).into_response())
+}
+
 async fn admin_status(S(state): S<State>, headers: HeaderMap) -> ApiResult {
     owner(&state, &headers)?;
     let config = state.config.read().await;

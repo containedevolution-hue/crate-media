@@ -83,6 +83,15 @@ function song(i: Item, n: number) { return `<div class="song"><span class="song-
 function empty(title: string, body: string) { return `<div class="empty"><span class="eyebrow">Crate media</span><h1>${title}</h1><p>${body}</p>${owner ? '<button class="primary" data-view="server">Choose media folders</button>' : ''}</div>`; }
 function render() {
     document.querySelectorAll('[data-view]').forEach(el => el.classList.toggle('active', (el as HTMLElement).dataset.view === view));
+    if (view === 'sessions' && owner) {
+        const host = document.createElement('div');
+        app.replaceChildren(host);
+        void attempt(async () => {
+            const sessions = await import('./sessions');
+            if (host.isConnected) sessions.mount(host, (body) => api('admin/sessions','POST',body), esc, notice, video);
+        });
+        return;
+    }
     if (view === 'server') {
         void renderServer();
         return;
@@ -128,7 +137,7 @@ function render() {
 }
 function searchResults() { const q = search.trim().toLowerCase(); $('search-results').innerHTML = q ? items.filter(i => [i.title, i.series, i.artist, i.album].some(s => s.toLowerCase().includes(q))).map(i => card(i, { square: i.kind === 'music' })).join('') || '<p>No matches in your collection.</p>' : ''; }
 async function refresh() { const data = await api('library'); items = data.items; lists = await api('playlists'); render(); }
-function navigate(next: string) { view = next; group = ''; season = null; window.scrollTo(0, 0); render(); if (next !== 'server')
+function navigate(next: string) { view = next; group = ''; season = null; window.scrollTo(0, 0); render(); if (next !== 'server' && next !== 'sessions')
     void attempt(refresh); }
 function details(id: string) { const i = items.find(x => x.id === id); if (!i)
     return; modal(`<div class="detail">${i.artwork ? `<img class="detail-art" src="${art(i)}" alt="">` : ''}<span class="eyebrow">${i.kind === 'tv' ? `${esc(i.series)} · Season ${i.season}` : i.kind === 'music' ? esc(i.artist) : 'Movie'}</span><h1>${esc(i.title)}</h1><p>${clock(i.duration)}${i.width ? ` · ${i.width} × ${i.height}` : ''}${!i.available ? ' · Drive unavailable' : ''}</p><p>${esc(i.description)}</p><div class="actions"><button class="primary" data-play="${id}" ${i.available ? '' : 'disabled'}>${canResume(i) ? 'Resume' : 'Play'}</button>${canResume(i) ? `<button data-restart="${id}">Play from beginning</button>` : ''}<button data-edit="${id}">Edit details</button>${i.kind === 'music' ? `<button data-enqueue="${id}">Add to queue</button><button data-add-playlist="${id}">Add to playlist</button>` : ''}</div></div>`); }
@@ -422,6 +431,12 @@ document.addEventListener('click', event => {
             return;
         }
         if ('chooseFolder' in d) {
+            if (folderKind === 'workspace') {
+                const workspace = $<HTMLInputElement>('session-workspace');
+                if (workspace) workspace.value = folderPath;
+                dialog.close();
+                return;
+            }
             await api('admin/roots', 'POST', { kind: folderKind, path: folderPath });
             dialog.close();
             await renderServer();
@@ -509,6 +524,7 @@ void (async () => { try {
         await api('admin/status');
         owner = true;
         $('server').hidden = false;
+        $('sessions').hidden = false;
     }
     catch { }
     await refresh();
