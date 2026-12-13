@@ -53,3 +53,15 @@ The portable ZIP does not include FFmpeg or Caddy, an already configured interne
 On a computer running Listening Inbox, the owner can enable its phone connection by placing an empty file named `listening-inbox.enabled` in the Crate media data folder and restarting the CrateMedia service. Remove that file and restart to turn the connection off. Restarting interrupts streams.
 
 Listening Inbox uses the same secure address. Open **Phone access** in Listening Inbox on Windows to create its own pairing code. A Crate media device approval gives no access to your replies. Choose **Revoke access** in Listening Inbox to disconnect that phone.
+
+## Updating phone storage and syncing
+
+Install the newer Windows setup on the home computer and install the newer Android APK over the existing app. Keep the existing Android app installed so its pairing remains available. Existing media folders, server settings and device approvals are retained.
+
+Android **On phone** manages local files and Wi-Fi transfers. Downloaded copies use the phone app's private storage. Your selected Android Files originals remain where you put them. Files copied from Android arrive in **incoming** inside the Windows Crate media data folder and become library entries after scanning. Include incoming media in your backup.
+
+For a cable, Android must offer USB tethering and Windows must recognize its network adapter. Ordinary charging or USB file-transfer mode alone does not provide this connection. Open the computer's **Server → Phone storage and direct sync** after enabling tethering; choose its USB adapter address in Android **On phone**. HTTPS still uses your existing home name and certificate. A configured private address has no internet fallback. Clear it after disconnecting if you want normal Wi-Fi sync through the home address.
+
+USB tethering can offer the phone's mobile internet to Windows. Keep Windows using its home connection for internet access so home-address updates continue to describe the home connection. A cable is optional; use Wi-Fi until the actual phone/cable setup has been checked.
+
+Android decides when background work can run. **Sync now** requests an immediate job; leaving the app open can help during the first large copy. Battery-saving settings or a force stop can postpone jobs. Transfers resume from saved offsets. Wi-Fi is required unless you explicitly select a private direct connection for USB.

@@ -3,7 +3,8 @@ package org.cratemedia.app
 import android.app.PendingIntent
 import android.content.Intent
 import androidx.media3.common.*
-import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.datasource.DefaultDataSource
+import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
@@ -50,8 +51,9 @@ class PlaybackService:MediaSessionService(){
         return (playback?.optDouble("offset",0.0)?:0.0)+shift+player.currentPosition/1000.0
     }
     override fun onCreate(){
-        super.onCreate();instance=this;Vault.initialize(this)
-        val data=DefaultHttpDataSource.Factory().setDefaultRequestProperties(mapOf("Authorization" to "Bearer "+Vault.token)).setConnectTimeoutMs(15000).setReadTimeoutMs(20000)
+        super.onCreate();instance=this;Vault.initialize(this);PhoneLibrary.initialize(this)
+        val http=OkHttpDataSource.Factory(Api.client()).setDefaultRequestProperties(mapOf("Authorization" to "Bearer "+Vault.token))
+        val data=DefaultDataSource.Factory(this,http)
         player=ExoPlayer.Builder(this).setMediaSourceFactory(DefaultMediaSourceFactory(data)).setLoadControl(DefaultLoadControl.Builder().setBufferDurationsMs(15000,60000,2000,3000).build()).build()
         val forwarded=object:ForwardingPlayer(player){
             override fun getDuration():Long=(now.value?.item?.duration?.times(1000))?.toLong()?:super.getDuration()
@@ -72,7 +74,7 @@ class PlaybackService:MediaSessionService(){
         player.addListener(object:Player.Listener{
             override fun onIsPlayingChanged(isPlaying:Boolean){update();if(!isPlaying&&!changing)scope.launch{save()}}
             override fun onPlaybackStateChanged(state:Int){update();if(state==Player.STATE_ENDED&&!changing){scope.launch{save();skip(1)}}}
-            override fun onPlayerError(error:PlaybackException){val current=now.value?:return;if(changing)return;if(retries++<3){scope.launch{delay((retries*1500).toLong());if(playback?.optString("mode")!="convert")quality="1080p";start(current.item,position)}}else now.value=current.copy(buffering=false,playing=false,message="Playback stopped. Check your home connection or try another quality.")}
+            override fun onPlayerError(error:PlaybackException){val current=now.value?:return;if(changing)return;if(PhoneLibrary.localUri(current.item.id)!=null){now.value=current.copy(buffering=false,playing=false,message="This phone cannot play that local file. Remove Crate's download and stream a compatible version from the computer.")}else if(retries++<3){scope.launch{delay((retries*1500).toLong());if(playback?.optString("mode")!="convert")quality="1080p";start(current.item,position)}}else now.value=current.copy(buffering=false,playing=false,message="Playback stopped. Check your home connection or try another quality.")}
         })
         scope.launch{var tick=0;while(isActive){delay(1000);update();if(++tick%10==0)save()}}
     }
@@ -89,8 +91,15 @@ class PlaybackService:MediaSessionService(){
         startJob?.cancel();startJob=scope.launch{
             changing=true
             try{
-                save();player.pause();playback?.let{runCatching{Api.json("playback/"+it.getString("id"),"DELETE")}};playback=null
+                save();player.pause();playback?.let{runCatching{if(it.has("id"))Api.json("playback/"+it.getString("id"),"DELETE")}};playback=null
                 now.value=NowPlaying(item,at,buffering=true)
+                val local=PhoneLibrary.localUri(item.id)
+                if(local!=null){
+                    playback=JSONObject().put("mode","direct").put("offset",0)
+                    val metadata=MediaMetadata.Builder().setTitle(item.title).setArtist(item.artist).setAlbumTitle(item.album).build()
+                    player.setMediaItem(MediaItem.Builder().setMediaId(item.id).setUri(local).setMediaMetadata(metadata).build(),(at*1000).toLong());player.prepare();player.playWhenReady=true
+                    now.value=NowPlaying(item,at,buffering=true,mode="phone");return@launch
+                }
                 val body=JSONObject().put("item_id",item.id).put("position",at.coerceAtLeast(0.0)).put("native",true).put("quality",quality).put("codecs",JSONArray(listOf("h264","hevc","vp9","av1","mpeg4","aac","mp3","flac","opus","vorbis","pcm_s16le","pcm_s24le")))
                 audioIndex?.let{body.put("audio_index",it)};subtitleIndex?.let{body.put("subtitle_index",it)}
                 val result=Api.json("playback","POST",body);playback=result;timelineStart=null
@@ -109,8 +118,8 @@ class PlaybackService:MediaSessionService(){
     fun skip(direction:Int){if(queue.isEmpty())return;val next=if(repeat=="one"&&direction==1)queueIndex else if(shuffle)queue.indices.random()else queueIndex+direction;if(next !in queue.indices&&repeat!="all"){player.pause();return};queueIndex=(next+queue.size)%queue.size;retries=0;audioIndex=null;subtitleIndex=null;start(queue[queueIndex],0.0)}
     fun reorder(from:Int,to:Int){if(from !in queue.indices||to !in queue.indices)return;val current=now.value?.item?.id;val item=queue.removeAt(from);queue.add(to,item);queueIndex=queue.indexOfFirst{it.id==current}.coerceAtLeast(0)}
     fun remove(index:Int){if(index !in queue.indices)return;val current=now.value?.item?.id;queue.removeAt(index);queueIndex=queue.indexOfFirst{it.id==current}.coerceAtLeast(0)}
-    fun stopPlayback(){scope.launch{save();playback?.let{runCatching{Api.json("playback/"+it.getString("id"),"DELETE")}};playback=null;player.stop();now.value=null;stopSelf()}}
+    fun stopPlayback(){scope.launch{save();playback?.let{runCatching{if(it.has("id"))Api.json("playback/"+it.getString("id"),"DELETE")}};playback=null;player.stop();now.value=null;stopSelf()}}
     private fun update(){if(changing)return;val old=now.value?:return;now.value=old.copy(position=position.coerceIn(0.0,old.item.duration),playing=player.isPlaying,buffering=player.playbackState==Player.STATE_BUFFERING)}
-    private suspend fun save(){val s=playback?:return;val item=now.value?.item?:return;runCatching{Api.json("progress","PUT",JSONObject().put("item_id",item.id).put("position",position.coerceIn(0.0,item.duration)).put("session_id",s.getString("id")))}}
+    private suspend fun save(){val item=now.value?.item?:return;val at=position.coerceIn(0.0,item.duration);PhoneLibrary.progress(item,at);val s=playback?:return;if(s.has("id"))runCatching{Api.json("progress","PUT",JSONObject().put("item_id",item.id).put("position",at).put("session_id",s.getString("id")))}}
     override fun onDestroy(){session?.release();player.release();instance=null;scope.cancel();super.onDestroy()}
 }

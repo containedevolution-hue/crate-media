@@ -10,6 +10,7 @@ pub fn initialize(db: &Connection) -> Result<()> {
     CREATE TABLE IF NOT EXISTS pending(id TEXT PRIMARY KEY,name TEXT NOT NULL,poll_hash TEXT NOT NULL,expires INTEGER NOT NULL,approved_token TEXT NOT NULL DEFAULT '',device_id TEXT NOT NULL DEFAULT '');
     CREATE TABLE IF NOT EXISTS progress(item_id TEXT PRIMARY KEY,position REAL NOT NULL,duration REAL NOT NULL,updated INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS playlists(id TEXT PRIMARY KEY,name TEXT NOT NULL,items TEXT NOT NULL DEFAULT '[]');
+    CREATE TABLE IF NOT EXISTS uploads(id TEXT PRIMARY KEY,device TEXT NOT NULL,request TEXT NOT NULL,name TEXT NOT NULL,kind TEXT NOT NULL,size INTEGER NOT NULL,sha TEXT NOT NULL,final_name TEXT NOT NULL DEFAULT '',item_id TEXT NOT NULL DEFAULT '',finished INTEGER NOT NULL DEFAULT 0,updated INTEGER NOT NULL,UNIQUE(device,request));
     CREATE INDEX IF NOT EXISTS items_kind ON items(kind);
     CREATE INDEX IF NOT EXISTS items_series ON items(series,season,episode);
     ")?;

@@ -49,3 +49,17 @@ For a direct file, seek to the desired media time. For a prepared stream, stop t
 `/admin/*` is unavailable through the public HTTPS listener. On loopback it requires the private owner credential. Browser writes require the local Origin. The Start menu shortcut exchanges the locally stored key for an HttpOnly owner cookie; its URL fragment is immediately cleared from the page. Native players must not request or store the owner key.
 
 Local administration covers status, directories, roots, scan, settings, invitations, pending approval and devices. These endpoints are for the included management interface, not remote player setup. A proxy forwarding localhost headers does not grant owner access.
+
+## Phone copies and uploads
+
+All these endpoints require normal device authentication. `GET /connection` returns `public_url` and private IPv4 interface `{name,address}` entries. A native client may route the same HTTPS hostname to one of these addresses while retaining normal certificate validation and Host/SNI. Never disable TLS verification. The local administration port is not a phone endpoint.
+
+`GET /items/{id}/download` returns `{name,size,revision,url}` for the original file. Request `url` using one byte range and `If-Match: "revision"`. A changed source returns 412; discard that file's partial download and fetch fresh metadata. Downloads check device revocation while sending. Downloaded copies are outside server revocation control.
+
+`POST /transfers/uploads` accepts `{request_id,name,kind,size,sha256}`. Kinds are `music`, `movies`, `tv`; supported extensions match the scanner. Each file is limited to 100 GB. `request_id` is a client-generated identifier, stable across retries. It returns `{id,offset,complete,item_id,name}`. A different explicit addition must get a different request ID, even if the name matches.
+
+`GET /transfers/uploads/{id}` returns the current offset. `PUT /transfers/uploads/{id}?offset=N` appends raw chunks of at most 4 MiB. A mismatched offset returns 409: query the status and resume. Only the device that began a transfer can access it.
+
+`POST /transfers/uploads/{id}/complete` checks size, SHA-256 and media streams, then atomically creates a non-overwriting file in the managed incoming library. Name collisions receive `(1)`, `(2)` and so on. Completion is idempotent. The returned item ID becomes visible after indexing. Partial transfers expire after seven days of inactivity; completed originals do not expire. At most 128 incomplete uploads exist at once, and every write leaves a disk-space reserve.
+
+Phone selections, queued transfers and catalog records are scoped to the paired server. Android downloads original files only; offline conversion is not included. Android background work uses unmetered networks and checks Wi-Fi; an explicitly configured private address also permits manual USB-tether sync without public fallback.

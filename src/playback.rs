@@ -379,7 +379,7 @@ pub async fn serve(
     file_response(state, &path, device, headers, true).await
 }
 
-async fn file_response(
+pub(crate) async fn file_response(
     state: &State,
     path: &Path,
     device: &str,
@@ -469,6 +469,7 @@ async fn file_response(
 
 pub async fn housekeeping(state: State) {
     loop {
+        crate::transfers::cleanup(&state).await;
         tokio::time::sleep(std::time::Duration::from_secs(30)).await;
         let expired: Vec<(String, String)> = {
             let s = state.sessions.lock().await;

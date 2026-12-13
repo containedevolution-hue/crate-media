@@ -4,6 +4,7 @@ mod db;
 mod library;
 mod platform;
 mod playback;
+mod transfers;
 use anyhow::Result;
 
 fn main() -> Result<()> {

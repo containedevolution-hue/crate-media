@@ -8,6 +8,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
+import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.MediaType.Companion.toMediaType
 import java.net.HttpURLConnection
 import java.net.URI
 import java.net.URL
@@ -35,34 +37,30 @@ object Vault {
 }
 object Api {
     fun normalized(value:String):String {val uri=URI(value.trim());require(uri.scheme=="https"&&!uri.host.isNullOrBlank()&&uri.userInfo==null&&(uri.path.isNullOrEmpty()||uri.path=="/")&&uri.query==null&&uri.fragment==null){"Enter your home server's https:// address."};return value.trim().trimEnd('/')}
+    fun client(direct:String?=null):okhttp3.OkHttpClient = okhttp3.OkHttpClient.Builder()
+        .followRedirects(false).followSslRedirects(false).connectTimeout(10,java.util.concurrent.TimeUnit.SECONDS).readTimeout(30,java.util.concurrent.TimeUnit.SECONDS)
+        .dns(object:okhttp3.Dns { override fun lookup(hostname:String):List<java.net.InetAddress> = if(!direct.isNullOrBlank()&&hostname==URI(Vault.server).host) listOf(java.net.InetAddress.getByName(direct)) else okhttp3.Dns.SYSTEM.lookup(hostname) }).build()
+    fun call(path:String,method:String="GET",body:okhttp3.RequestBody?=null,direct:String?=null,extra:Map<String,String> = emptyMap()):okhttp3.Response {
+        require(path.startsWith("/api/v1/")&&!path.contains(".."))
+        val r=okhttp3.Request.Builder().url(Vault.server+path).method(method,body)
+        if(!path.startsWith("/api/v1/pairing/"))r.header("Authorization","Bearer "+Vault.token)
+        extra.forEach{(k,v)->r.header(k,v)}
+        val response=client(direct).newCall(r.build()).execute()
+        if(!response.isSuccessful){val text=response.body?.string();response.close();throw IllegalStateException(runCatching{JSONObject(text?:"{}").optString("error").ifBlank{"Home connection returned ${response.code}."}}.getOrDefault("Your home computer is unavailable."))}
+        return response
+    }
+    fun encode(data:ByteArray,type:String="application/octet-stream")=data.toRequestBody(type.toMediaType())
     suspend fun request(path:String,method:String="GET",body:JSONObject?=null):Any=withContext(Dispatchers.IO){
-        val connection=URL(Vault.server+"/api/v1/"+path).openConnection() as HttpURLConnection
-        connection.requestMethod=method;connection.connectTimeout=15000;connection.readTimeout=25000;connection.instanceFollowRedirects=false
-        if(!path.startsWith("pairing/")&&Vault.token.isNotEmpty())connection.setRequestProperty("Authorization","Bearer "+Vault.token)
-        try{
-            if(body!=null){connection.doOutput=true;connection.setRequestProperty("Content-Type","application/json");connection.outputStream.use{it.write(body.toString().toByteArray())}}
-            val status=connection.responseCode
-            val text=(if(status in 200..299)connection.inputStream else connection.errorStream)?.bufferedReader()?.use{it.readText()}?:"{}"
-            if(status !in 200..299)throw IllegalStateException(runCatching{JSONObject(text).optString("error")}.getOrDefault("The home computer is unavailable."))
-            if(text.trimStart().startsWith("["))JSONArray(text)else JSONObject(text)
-        }finally{connection.disconnect()}
+        call("/api/v1/"+path,method,body?.toString()?.toByteArray()?.let{encode(it,"application/json")}?:if(method=="POST"||method=="PUT")encode(byteArrayOf())else null).use{r->val text=r.body?.string()?:"{}";if(text.trimStart().startsWith("["))JSONArray(text)else JSONObject(text)}
     }
     suspend fun json(path:String,method:String="GET",body:JSONObject?=null)=request(path,method,body) as JSONObject
     suspend fun array(path:String)=request(path) as JSONArray
-    suspend fun bytes(path:String):ByteArray=withContext(Dispatchers.IO){
-        require(path.startsWith("/api/v1/items/"))
-        val c=URL(Vault.server+path).openConnection() as HttpURLConnection;c.instanceFollowRedirects=false;c.connectTimeout=8000;c.readTimeout=10000;c.setRequestProperty("Authorization","Bearer "+Vault.token)
-        try{if(c.responseCode!=200)throw IllegalStateException("Artwork unavailable");c.inputStream.use{it.readBytes()}}finally{c.disconnect()}
-    }
-    suspend fun upload(id:String,bytes:ByteArray)=withContext(Dispatchers.IO){
-        require(bytes.size<=8*1024*1024){"Choose an image smaller than 8 MB."}
-        val c=URL(Vault.server+"/api/v1/items/"+id+"/artwork").openConnection() as HttpURLConnection
-        c.requestMethod="PUT";c.instanceFollowRedirects=false;c.connectTimeout=10000;c.readTimeout=15000;c.doOutput=true;c.setRequestProperty("Authorization","Bearer "+Vault.token)
-        try{c.outputStream.use{it.write(bytes)};if(c.responseCode !in 200..299)throw IllegalStateException("Choose a JPEG, PNG or WebP image smaller than 8 MB.")}finally{c.disconnect()}
-    }
+    suspend fun bytes(path:String):ByteArray=withContext(Dispatchers.IO){require(path.startsWith("/api/v1/items/"));call(path).use{it.body!!.bytes()}}
+    suspend fun upload(id:String,bytes:ByteArray)=withContext(Dispatchers.IO){require(bytes.size<=8*1024*1024){"Choose an image smaller than 8 MB."};call("/api/v1/items/$id/artwork","PUT",encode(bytes)).close()}
 }
+
 data class Item(val raw:JSONObject){
-    val id get()=raw.optString("id");val kind get()=raw.optString("kind");val title get()=raw.optString("title");val artist get()=raw.optString("artist");val album get()=raw.optString("album");val series get()=raw.optString("series");val season get()=raw.optInt("season");val episode get()=raw.optInt("episode");val track get()=raw.optInt("track");val duration get()=raw.optDouble("duration",0.0);val position get()=raw.optDouble("position",0.0);val artworkVersion get()=raw.optString("artwork_version");val artwork get()=raw.optBoolean("artwork");val available get()=raw.optBoolean("available");val description get()=raw.optString("description");val added get()=raw.optLong("added");val updated get()=raw.optLong("updated");val resumable get()=position>8&&position<duration-20
+    val id get()=raw.optString("id");val kind get()=raw.optString("kind");val title get()=raw.optString("title");val artist get()=raw.optString("artist");val album get()=raw.optString("album");val series get()=raw.optString("series");val season get()=raw.optInt("season");val episode get()=raw.optInt("episode");val track get()=raw.optInt("track");val duration get()=raw.optDouble("duration",0.0);val position get()=raw.optDouble("position",0.0);val artworkVersion get()=raw.optString("artwork_version");val artwork get()=raw.optBoolean("artwork");val available get()=raw.optBoolean("available")||raw.optString("local_uri").isNotEmpty();val description get()=raw.optString("description");val added get()=raw.optLong("added");val updated get()=raw.optLong("updated");val resumable get()=position>8&&position<duration-20
 }
 fun JSONArray.objects():List<JSONObject> = (0 until length()).mapNotNull{optJSONObject(it)}
 fun JSONArray.strings():List<String> = (0 until length()).map{getString(it)}

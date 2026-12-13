@@ -133,6 +133,7 @@ fn text<'a>(v: &'a Value, key: &str, max: usize) -> Result<&'a str, ApiError> {
 
 pub fn router(state: State) -> Router {
     Router::new()
+        .merge(crate::transfers::routes())
         .route("/api/v1/status", get(status))
         .route("/api/v1/admin/unlock", post(unlock))
         .route("/api/v1/admin/status", get(admin_status))

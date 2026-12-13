@@ -2,7 +2,7 @@
 
 These are the reusable layouts for the browser and Android interfaces. Use the same control names and content order when adding another instance.
 
-- **Navigation:** Crate media identity, then Home, Movies, TV Shows, Music and Search. Browser Server controls appear only for the locally unlocked owner. Android Connection supplies the server address and pairing entry.
+- **Navigation:** Crate media identity, then Home, Movies, TV Shows, Music and Search. Browser Server controls appear only for the locally unlocked owner. Android Connection supplies the server address and pairing entry. Android On phone opens storage and transfer controls.
 
 - **Poster card:** Artwork or a title initial, a progress strip when partly watched, then title and a short supporting line. Movies and shows use portrait artwork. Music albums and artists use square artwork. Selecting the card opens the relevant title or group.
 
@@ -10,12 +10,14 @@ These are the reusable layouts for the browser and Android interfaces. Use the s
 
 - **Collection grid:** Page heading followed by consistent cards. TV show cards open episodes, with All seasons and one choice per season. Album and artist cards open songs. Search has its input above results.
 
-- **Title details:** Kind, show or artist; title; duration and episode information when relevant; description; then Play or Resume, Play from beginning when available, and Edit details. Songs also offer Add to queue and Add to playlist. Close returns to the previous collection.
+- **Title details:** Kind, show or artist; title; duration and episode information when relevant; description; then Play or Resume, Play from beginning when available, Edit details, and Keep on phone or Remove phone download on Android. A phone original waiting for upload explains that status instead of offering server edits. Songs also offer Add to queue and Add to playlist. Close returns to the previous collection.
 
 - **Song row:** Track position or artwork when available, title, artist and album, then queue and details actions. Playlists use the same title information with reorder and remove actions.
 
 - **Player:** Current title and media area, preparation or error text when needed, full-title seek bar with elapsed and total time, transport controls, then applicable quality/audio/subtitle choices. Queue, shuffle and repeat remain accessible. Minimize or the docked player keeps controls available while browsing.
 
 - **Forms and dialogs:** A clear purpose, fields with visible names, a named action and Close or Cancel. Folder administration and connection secrets belong on the home computer. Pairing shows the verification text before approval.
+
+- **Phone storage:** Close at the top; explanation of phone copies; current transfer status; Keep the full home library; Music/Movies/TV selection; Add files from phone; Watch a phone folder with removable watch choices; Sync now; Direct Wi-Fi or USB with an optional private address, Find computer addresses and Save connection and sync; then per-file transfer states. Removing a phone entry preserves its original and any completed computer copy.
 
 All screens use charcoal, warm neutral text and red highlights. Artwork comes from the person's collection. No navy blue, externally hosted fonts, remote sample posters or invented library entries are used.

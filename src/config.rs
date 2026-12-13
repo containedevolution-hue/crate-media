@@ -78,6 +78,7 @@ pub struct State {
     pub sessions:
         Arc<tokio::sync::Mutex<std::collections::HashMap<String, crate::playback::Session>>>,
     pub conversions: Arc<tokio::sync::Semaphore>,
+    pub transfers: Arc<tokio::sync::Mutex<()>>,
     pub rate: Arc<std::sync::Mutex<std::collections::HashMap<String, (i64, u32)>>>,
 }
 impl State {
@@ -106,6 +107,7 @@ impl State {
             sessions: Arc::new(Default::default()),
             conversions: Arc::new(tokio::sync::Semaphore::new(2)),
             rate: Arc::new(Default::default()),
+            transfers: Arc::new(tokio::sync::Mutex::new(())),
         })
     }
 }

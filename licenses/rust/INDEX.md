@@ -30,6 +30,8 @@ Each link supplies the exact upstream source for the distributed version.
 
 - **bumpalo-3.20.4** — MIT OR Apache-2.0; [source](https://crates.io/api/v1/crates/bumpalo/3.20.4/download).
 
+- **byteorder-1.5.1** — Unlicense OR MIT; [source](https://crates.io/api/v1/crates/byteorder/1.5.1/download).
+
 - **bytes-1.12.2** — MIT; [source](https://crates.io/api/v1/crates/bytes/1.12.2/download).
 
 - **cc-1.14.0** — MIT OR Apache-2.0; [source](https://crates.io/api/v1/crates/cc/1.14.0/download).
@@ -48,9 +50,23 @@ Each link supplies the exact upstream source for the distributed version.
 
 - **crypto-common-0.1.7** — MIT OR Apache-2.0; [source](https://crates.io/api/v1/crates/crypto-common/0.1.7/download).
 
+- **darling-0.20.11** — MIT; [source](https://crates.io/api/v1/crates/darling/0.20.11/download).
+
+- **darling_core-0.20.11** — MIT; [source](https://crates.io/api/v1/crates/darling_core/0.20.11/download).
+
+- **darling_macro-0.20.11** — MIT; [source](https://crates.io/api/v1/crates/darling_macro/0.20.11/download).
+
+- **derive_builder-0.20.2** — MIT OR Apache-2.0; [source](https://crates.io/api/v1/crates/derive_builder/0.20.2/download).
+
+- **derive_builder_core-0.20.2** — MIT OR Apache-2.0; [source](https://crates.io/api/v1/crates/derive_builder_core/0.20.2/download).
+
+- **derive_builder_macro-0.20.2** — MIT OR Apache-2.0; [source](https://crates.io/api/v1/crates/derive_builder_macro/0.20.2/download).
+
 - **digest-0.10.7** — MIT OR Apache-2.0; [source](https://crates.io/api/v1/crates/digest/0.10.7/download).
 
 - **displaydoc-0.2.7** — MIT OR Apache-2.0; [source](https://crates.io/api/v1/crates/displaydoc/0.2.7/download).
+
+- **either-1.19.0** — MIT OR Apache-2.0; [source](https://crates.io/api/v1/crates/either/1.19.0/download).
 
 - **encoding_rs-0.8.44** — (Apache-2.0 OR MIT) AND BSD-3-Clause; [source](https://crates.io/api/v1/crates/encoding_rs/0.8.44/download).
 
@@ -62,9 +78,13 @@ Each link supplies the exact upstream source for the distributed version.
 
 - **find-msvc-tools-0.1.18** — MIT OR Apache-2.0; [source](https://crates.io/api/v1/crates/find-msvc-tools/0.1.18/download).
 
+- **fnv-1.0.7** — Apache-2.0 / MIT; [source](https://crates.io/api/v1/crates/fnv/1.0.7/download).
+
 - **foldhash-0.1.5** — Zlib; [source](https://crates.io/api/v1/crates/foldhash/0.1.5/download).
 
 - **form_urlencoded-1.2.3** — MIT OR Apache-2.0; [source](https://crates.io/api/v1/crates/form_urlencoded/1.2.3/download).
+
+- **fs2-0.4.3** — MIT/Apache-2.0; [source](https://crates.io/api/v1/crates/fs2/0.4.3/download).
 
 - **futures-channel-0.3.34** — MIT OR Apache-2.0; [source](https://crates.io/api/v1/crates/futures-channel/0.3.34/download).
 
@@ -83,6 +103,8 @@ Each link supplies the exact upstream source for the distributed version.
 - **getrandom-0.3.4** — MIT OR Apache-2.0; [source](https://crates.io/api/v1/crates/getrandom/0.3.4/download).
 
 - **getrandom-0.4.4** — MIT OR Apache-2.0; [source](https://crates.io/api/v1/crates/getrandom/0.4.4/download).
+
+- **getset-0.1.7** — MIT; [source](https://crates.io/api/v1/crates/getset/0.1.7/download).
 
 - **hashbrown-0.15.5** — MIT OR Apache-2.0; [source](https://crates.io/api/v1/crates/hashbrown/0.15.5/download).
 
@@ -118,6 +140,8 @@ Each link supplies the exact upstream source for the distributed version.
 
 - **icu_provider-2.4.0** — Unicode-3.0; [source](https://crates.io/api/v1/crates/icu_provider/2.4.0/download).
 
+- **ident_case-1.0.1** — MIT/Apache-2.0; [source](https://crates.io/api/v1/crates/ident_case/1.0.1/download).
+
 - **idna-1.1.0** — MIT OR Apache-2.0; [source](https://crates.io/api/v1/crates/idna/1.1.0/download).
 
 - **idna_adapter-1.2.2** — Apache-2.0 OR MIT; [source](https://crates.io/api/v1/crates/idna_adapter/1.2.2/download).
@@ -132,7 +156,11 @@ Each link supplies the exact upstream source for the distributed version.
 
 - **libsqlite3-sys-0.35.0** — MIT; [source](https://crates.io/api/v1/crates/libsqlite3-sys/0.35.0/download).
 
+- **linux-raw-sys-0.12.1** — Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT; [source](https://crates.io/api/v1/crates/linux-raw-sys/0.12.1/download).
+
 - **litemap-0.8.3** — Unicode-3.0; [source](https://crates.io/api/v1/crates/litemap/0.8.3/download).
+
+- **local-ip-address-0.6.15** — MIT OR Apache-2.0; [source](https://crates.io/api/v1/crates/local-ip-address/0.6.15/download).
 
 - **lock_api-0.4.14** — MIT OR Apache-2.0; [source](https://crates.io/api/v1/crates/lock_api/0.4.14/download).
 
@@ -153,6 +181,10 @@ Each link supplies the exact upstream source for the distributed version.
 - **multer-3.1.0** — MIT; [source](https://crates.io/api/v1/crates/multer/3.1.0/download).
 
 - **multiversion_no_op-1.0.0** — Apache-2.0 OR MIT; [source](https://crates.io/api/v1/crates/multiversion_no_op/1.0.0/download).
+
+- **neli-0.7.5** — BSD-3-Clause; [source](https://crates.io/api/v1/crates/neli/0.7.5/download).
+
+- **neli-proc-macros-0.2.2** — BSD-3-Clause; [source](https://crates.io/api/v1/crates/neli-proc-macros/0.2.2/download).
 
 - **once_cell-1.21.4** — MIT OR Apache-2.0; [source](https://crates.io/api/v1/crates/once_cell/1.21.4/download).
 
@@ -246,6 +278,8 @@ Each link supplies the exact upstream source for the distributed version.
 
 - **stable_deref_trait-1.2.1** — MIT OR Apache-2.0; [source](https://crates.io/api/v1/crates/stable_deref_trait/1.2.1/download).
 
+- **strsim-0.11.1** — MIT; [source](https://crates.io/api/v1/crates/strsim/0.11.1/download).
+
 - **subtle-2.6.1** — BSD-3-Clause; [source](https://crates.io/api/v1/crates/subtle/2.6.1/download).
 
 - **syn-2.0.119** — MIT OR Apache-2.0; [source](https://crates.io/api/v1/crates/syn/2.0.119/download).
@@ -325,6 +359,12 @@ Each link supplies the exact upstream source for the distributed version.
 - **webpki-roots-1.0.12** — CDLA-Permissive-2.0; [source](https://crates.io/api/v1/crates/webpki-roots/1.0.12/download).
 
 - **widestring-1.2.1** — MIT OR Apache-2.0; [source](https://crates.io/api/v1/crates/widestring/1.2.1/download).
+
+- **winapi-0.3.9** — MIT/Apache-2.0; [source](https://crates.io/api/v1/crates/winapi/0.3.9/download).
+
+- **winapi-i686-pc-windows-gnu-0.4.0** — MIT/Apache-2.0; [source](https://crates.io/api/v1/crates/winapi-i686-pc-windows-gnu/0.4.0/download).
+
+- **winapi-x86_64-pc-windows-gnu-0.4.0** — MIT/Apache-2.0; [source](https://crates.io/api/v1/crates/winapi-x86_64-pc-windows-gnu/0.4.0/download).
 
 - **windows-link-0.2.1** — MIT OR Apache-2.0; [source](https://crates.io/api/v1/crates/windows-link/0.2.1/download).
 

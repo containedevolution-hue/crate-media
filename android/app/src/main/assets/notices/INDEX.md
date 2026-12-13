@@ -60,6 +60,8 @@ Exact Maven coordinates and license notices for the native APK.
 
 - **androidx.concurrent:concurrent-futures:1.2.0** — The Apache Software License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0.txt); [source archive](https://dl.google.com/dl/android/maven2/androidx/concurrent/concurrent-futures/1.2.0/concurrent-futures-1.2.0-sources.jar).
 
+- **androidx.concurrent:concurrent-futures-ktx:1.2.0** — The Apache Software License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0.txt); [source archive](https://dl.google.com/dl/android/maven2/androidx/concurrent/concurrent-futures-ktx/1.2.0/concurrent-futures-ktx-1.2.0-sources.jar).
+
 - **androidx.core:core:1.13.1** — The Apache Software License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0.txt); [source archive](https://dl.google.com/dl/android/maven2/androidx/core/core/1.13.1/core-1.13.1-sources.jar).
 
 - **androidx.core:core-ktx:1.13.1** — The Apache Software License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0.txt); [source archive](https://dl.google.com/dl/android/maven2/androidx/core/core-ktx/1.13.1/core-ktx-1.13.1-sources.jar).
@@ -69,6 +71,8 @@ Exact Maven coordinates and license notices for the native APK.
 - **androidx.customview:customview:1.0.0** — The Apache Software License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0.txt); [source archive](https://dl.google.com/dl/android/maven2/androidx/customview/customview/1.0.0/customview-1.0.0-sources.jar).
 
 - **androidx.customview:customview-poolingcontainer:1.0.0** — The Apache Software License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0.txt); [source archive](https://dl.google.com/dl/android/maven2/androidx/customview/customview-poolingcontainer/1.0.0/customview-poolingcontainer-1.0.0-sources.jar).
+
+- **androidx.documentfile:documentfile:1.1.0** — The Apache Software License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0.txt); [source archive](https://dl.google.com/dl/android/maven2/androidx/documentfile/documentfile/1.1.0/documentfile-1.1.0-sources.jar).
 
 - **androidx.emoji2:emoji2:1.4.0** — The Apache Software License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0.txt); [source archive](https://dl.google.com/dl/android/maven2/androidx/emoji2/emoji2/1.4.0/emoji2-1.4.0-sources.jar).
 
@@ -82,7 +86,11 @@ Exact Maven coordinates and license notices for the native APK.
 
 - **androidx.lifecycle:lifecycle-common-jvm:2.9.0** — The Apache Software License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0.txt); [source archive](https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-common-jvm/2.9.0/lifecycle-common-jvm-2.9.0-sources.jar).
 
+- **androidx.lifecycle:lifecycle-livedata:2.9.0** — The Apache Software License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0.txt); [source archive](https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-livedata/2.9.0/lifecycle-livedata-2.9.0-sources.jar).
+
 - **androidx.lifecycle:lifecycle-livedata-core:2.9.0** — The Apache Software License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0.txt); [source archive](https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-livedata-core/2.9.0/lifecycle-livedata-core-2.9.0-sources.jar).
+
+- **androidx.lifecycle:lifecycle-livedata-core-ktx:2.9.0** — The Apache Software License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0.txt); [source archive](https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-livedata-core-ktx/2.9.0/lifecycle-livedata-core-ktx-2.9.0-sources.jar).
 
 - **androidx.lifecycle:lifecycle-process:2.9.0** — The Apache Software License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0.txt); [source archive](https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-process/2.9.0/lifecycle-process-2.9.0-sources.jar).
 
@@ -110,6 +118,8 @@ Exact Maven coordinates and license notices for the native APK.
 
 - **androidx.media3:media3-datasource:1.11.1** — The Apache Software License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0.txt); [source archive](https://dl.google.com/dl/android/maven2/androidx/media3/media3-datasource/1.11.1/media3-datasource-1.11.1-sources.jar).
 
+- **androidx.media3:media3-datasource-okhttp:1.11.1** — The Apache Software License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0.txt); [source archive](https://dl.google.com/dl/android/maven2/androidx/media3/media3-datasource-okhttp/1.11.1/media3-datasource-okhttp-1.11.1-sources.jar).
+
 - **androidx.media3:media3-decoder:1.11.1** — The Apache Software License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0.txt); [source archive](https://dl.google.com/dl/android/maven2/androidx/media3/media3-decoder/1.11.1/media3-decoder-1.11.1-sources.jar).
 
 - **androidx.media3:media3-exoplayer:1.11.1** — The Apache Software License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0.txt); [source archive](https://dl.google.com/dl/android/maven2/androidx/media3/media3-exoplayer/1.11.1/media3-exoplayer-1.11.1-sources.jar).
@@ -126,15 +136,29 @@ Exact Maven coordinates and license notices for the native APK.
 
 - **androidx.recyclerview:recyclerview:1.3.0** — The Apache Software License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0.txt); [source archive](https://dl.google.com/dl/android/maven2/androidx/recyclerview/recyclerview/1.3.0/recyclerview-1.3.0-sources.jar).
 
+- **androidx.room:room-common-jvm:2.7.0** — The Apache Software License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0.txt); [source archive](https://dl.google.com/dl/android/maven2/androidx/room/room-common-jvm/2.7.0/room-common-jvm-2.7.0-sources.jar).
+
+- **androidx.room:room-runtime-android:2.7.0** — The Apache Software License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0.txt); [source archive](https://dl.google.com/dl/android/maven2/androidx/room/room-runtime-android/2.7.0/room-runtime-android-2.7.0-sources.jar).
+
 - **androidx.savedstate:savedstate-android:1.3.0** — The Apache Software License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0.txt); [source archive](https://dl.google.com/dl/android/maven2/androidx/savedstate/savedstate-android/1.3.0/savedstate-android-1.3.0-sources.jar).
 
 - **androidx.savedstate:savedstate-ktx:1.3.0** — The Apache Software License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0.txt); [source archive](https://dl.google.com/dl/android/maven2/androidx/savedstate/savedstate-ktx/1.3.0/savedstate-ktx-1.3.0-sources.jar).
 
+- **androidx.sqlite:sqlite-android:2.5.0** — The Apache Software License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0.txt); [source archive](https://dl.google.com/dl/android/maven2/androidx/sqlite/sqlite-android/2.5.0/sqlite-android-2.5.0-sources.jar).
+
+- **androidx.sqlite:sqlite-framework-android:2.5.0** — The Apache Software License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0.txt); [source archive](https://dl.google.com/dl/android/maven2/androidx/sqlite/sqlite-framework-android/2.5.0/sqlite-framework-android-2.5.0-sources.jar).
+
 - **androidx.startup:startup-runtime:1.1.1** — The Apache Software License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0.txt); [source archive](https://dl.google.com/dl/android/maven2/androidx/startup/startup-runtime/1.1.1/startup-runtime-1.1.1-sources.jar).
 
-- **androidx.tracing:tracing:1.0.0** — The Apache Software License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0.txt); [source archive](https://dl.google.com/dl/android/maven2/androidx/tracing/tracing/1.0.0/tracing-1.0.0-sources.jar).
+- **androidx.tracing:tracing:1.2.0** — The Apache Software License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0.txt); [source archive](https://dl.google.com/dl/android/maven2/androidx/tracing/tracing/1.2.0/tracing-1.2.0-sources.jar).
+
+- **androidx.tracing:tracing-ktx:1.2.0** — The Apache Software License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0.txt); [source archive](https://dl.google.com/dl/android/maven2/androidx/tracing/tracing-ktx/1.2.0/tracing-ktx-1.2.0-sources.jar).
 
 - **androidx.versionedparcelable:versionedparcelable:1.1.1** — The Apache Software License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0.txt); [source archive](https://dl.google.com/dl/android/maven2/androidx/versionedparcelable/versionedparcelable/1.1.1/versionedparcelable-1.1.1-sources.jar).
+
+- **androidx.work:work-runtime:2.12.0** — The Apache Software License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0.txt); [source archive](https://dl.google.com/dl/android/maven2/androidx/work/work-runtime/2.12.0/work-runtime-2.12.0-sources.jar).
+
+- **androidx.work:work-runtime-ktx:2.12.0** — The Apache Software License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0.txt); [source archive](https://dl.google.com/dl/android/maven2/androidx/work/work-runtime-ktx/2.12.0/work-runtime-ktx-2.12.0-sources.jar).
 
 - **com.google.guava:failureaccess:1.0.2** — See included archive notices and upstream Maven source.; [source archive](https://repo.maven.apache.org/maven2/com/google/guava/failureaccess/1.0.2/failureaccess-1.0.2-sources.jar).
 
@@ -142,9 +166,17 @@ Exact Maven coordinates and license notices for the native APK.
 
 - **com.google.guava:listenablefuture:9999.0-empty-to-avoid-conflict-with-guava** — See included archive notices and upstream Maven source.; [source archive](https://repo.maven.apache.org/maven2/com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava-sources.jar).
 
+- **com.squareup.okhttp3:okhttp:4.12.0** — The Apache Software License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0.txt); [source archive](https://repo.maven.apache.org/maven2/com/squareup/okhttp3/okhttp/4.12.0/okhttp-4.12.0-sources.jar).
+
+- **com.squareup.okio:okio-jvm:3.6.0** — The Apache Software License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0.txt); [source archive](https://repo.maven.apache.org/maven2/com/squareup/okio/okio-jvm/3.6.0/okio-jvm-3.6.0-sources.jar).
+
 - **org.jetbrains:annotations:23.0.0** — The Apache Software License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0.txt); [source archive](https://repo.maven.apache.org/maven2/org/jetbrains/annotations/23.0.0/annotations-23.0.0-sources.jar).
 
 - **org.jetbrains.kotlin:kotlin-stdlib:2.2.10** — The Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0.txt); [source archive](https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/2.2.10/kotlin-stdlib-2.2.10-sources.jar).
+
+- **org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.9.10** — The Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0.txt); [source archive](https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib-jdk7/1.9.10/kotlin-stdlib-jdk7-1.9.10-sources.jar).
+
+- **org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.9.10** — The Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0.txt); [source archive](https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib-jdk8/1.9.10/kotlin-stdlib-jdk8-1.9.10-sources.jar).
 
 - **org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2** — Apache-2.0 (https://www.apache.org/licenses/LICENSE-2.0.txt); [source archive](https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-android/1.10.2/kotlinx-coroutines-android-1.10.2-sources.jar).
 

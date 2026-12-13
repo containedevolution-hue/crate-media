@@ -6,7 +6,7 @@
 
 - A standalone, open-source project. Your collection, connection keys and device approvals stay on your home computer. Contained Evolution sign-in and storage are not involved. There is no Crate media subscription or media relay.
 
-- This is the first release. Android and Windows packages are in [Downloads](https://github.com/containedevolution-hue/crate-media/releases). Installable builds and your own playback checks are separate; please report problems through [GitHub Issues](https://github.com/containedevolution-hue/crate-media/issues).
+- This is a preview release. Android and Windows packages are in [Downloads](https://github.com/containedevolution-hue/crate-media/releases). Installable builds and your own playback checks are separate; please report problems through [GitHub Issues](https://github.com/containedevolution-hue/crate-media/issues).
 
 ## How you use it
 
@@ -22,6 +22,14 @@
 
 - In the player, choose audio, subtitles and quality when needed. **Original** asks for direct playback when the device supports it. Otherwise the computer prepares a compatible stream. Changing position in a prepared stream starts a fresh stream from that point. Playback begins after a small buffer; it does not download your entire collection.
 
+- In Android, open a title and choose **Keep on phone**. Open **On phone** to see transfer status, or turn on **Keep the full home library**. Turn that choice off to stop automatically selecting future titles. Remove individual downloads from their title details. Removing a download leaves the home original in place.
+
+- In **On phone**, select **Music**, **Movies** or **TV**, then **Add files from phone**. You can play selected phone originals immediately. **Watch a phone folder** also finds new files in a folder you choose. Android grants access only to your selections. Keep those originals available until their copies finish.
+
+- Use **Sync now** on Wi-Fi. Android also schedules background sync, but may delay it while saving battery. Transfers resume after interruptions. Separate additions with matching filenames get numbered names, such as `Song (1).mp3`. A retry of the same transfer does not create an extra copy.
+
+- For a direct Wi-Fi or wired connection, see **Server → Phone storage and direct sync** on the computer. In Android **On phone**, use **Find computer addresses**, choose the matching private address and **Save connection and sync**. For a cable, connect USB and enable **USB tethering** in the phone's connection settings, then select the computer's USB network address. A cable connection depends on device support; it is not ordinary USB file browsing. Clear the optional address to return to the normal home address on Wi-Fi.
+
 ## Tools and capabilities inside it
 
 - Movie shelves, TV shows with seasons and episodes, albums, artists, songs and search. Artwork and details can be edited on a paired device.
@@ -34,7 +42,7 @@
 
 - Direct file streaming where supported, remuxing where possible, and temporary video or audio conversion where needed. Video conversion tries NVIDIA, Windows Media Foundation, then an available software encoder. These are attempts, not a promise that every codec or graphics driver will work. Two streams can be prepared at a time. Other compatible files can play directly.
 
-- Playback uses ordinary device buffering and a rolling server cache. A buffer can run out if the internet or home computer disconnects. This release does not offer an offline movie download button, disc copying, casting, TV apps or automatic internet metadata.
+- Playback uses ordinary device buffering and a rolling server cache. A buffer can run out if the internet or home computer disconnects. Choose **Keep on phone** in Android title details to download the original for offline playback. Offline files must be playable by the phone itself; the computer can prepare compatible streams only while connected. Disc copying, casting, TV apps and automatic internet metadata are not included.
 
 - Repeated cards, shelves, details and player controls follow the [screen templates](docs/layouts.md).
 
@@ -48,9 +56,11 @@
 
 ## Your work
 
-- Original media stays in its selected folders. Crate media reads it in place. Editing a title, changing artwork, removing a folder or uninstalling the program does not rewrite or delete the original files.
+- Original media stays in its selected folders. Crate media reads it in place. Phone uploads create additional originals in the computer's private Crate media data folder under **incoming**, grouped into movies, TV and music. Back up that folder too. It appears as a media folder on the Server page after the first completed copy. Editing a title, changing artwork, removing a folder or uninstalling the program does not rewrite or delete the original files.
 
 - Library details, artwork copies, playlists, progress, approved devices and private connection settings are kept on your home computer. Temporary prepared streams are kept separately and removed after playback expires. The default cache allowance is 2 GB; exceeding it ends prepared streams so the temporary cache can be cleared.
+
+- Android keeps downloaded originals in its private app storage. Uninstalling Android removes those downloads and its local library records. Files you selected from Android Files remain in their original locations. A local library listing and playback progress remain available offline; progress is sent home when syncing returns. Revoking a phone stops future server access, but cannot erase files already downloaded to it.
 
 - Back up your media separately. Back up the private Crate media data folder if you want to preserve your edits, playlists and approvals. That folder contains access keys: keep its backup private and never put it on GitHub. See [installation](docs/install.md) for its location.
 
