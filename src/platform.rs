@@ -44,8 +44,14 @@ pub async fn network(state: State) {
             if !config.public_url.is_empty() && !config.caddy.is_empty() {
                 if let Ok(url) = url::Url::parse(&config.public_url) {
                     if let Some(host) = url.host_str() {
+                        // The owner opts in on this computer. Keep every other path on Crate.
+                        let inbox = if state.dir.join("listening-inbox.enabled").is_file() {
+                            " @inbox path /listening/v1/pair /listening/v1/replies\n reverse_proxy @inbox 127.0.0.1:43822\n"
+                        } else {
+                            ""
+                        };
                         let settings = format!(
-                            "{{\n admin off\n}}\n{host} {{\n @management path /api/v1/admin /api/v1/admin/*\n respond @management 403\n reverse_proxy 127.0.0.1:{PORT}\n header -Server\n}}\n"
+                            "{{\n admin off\n}}\n{host} {{\n @management path /api/v1/admin /api/v1/admin/*\n respond @management 403\n{inbox} reverse_proxy 127.0.0.1:{PORT}\n header -Server\n}}\n"
                         );
                         let path = state.dir.join("Caddyfile");
                         let _ = tokio::fs::write(&path, settings).await;

@@ -47,3 +47,9 @@ Use **Uninstall Crate media** from the Windows Start menu to remove the service,
 The portable ZIP contains the server, browser player, manuals and installation helpers for people who want to run it themselves. Extract it, open `crate-media.exe` and leave its server window open. Then double-click **Open Crate media.cmd** beside it to open your library in the browser. Closing the server window stops the portable server. Close that window before running the ordinary installer.
 
 The portable ZIP does not include FFmpeg or Caddy, an already configured internet address, or an automatic background service. Use the installer for the ordinary setup.
+
+## Optional Listening Inbox connection
+
+On a computer running Listening Inbox, the owner can enable its phone connection by placing an empty file named `listening-inbox.enabled` in the Crate media data folder and restarting the CrateMedia service. Remove that file and restart to turn the connection off. Restarting interrupts streams.
+
+Listening Inbox uses the same secure address. Open **Phone access** in Listening Inbox on Windows to create its own pairing code. A Crate media device approval gives no access to your replies. Choose **Revoke access** in Listening Inbox to disconnect that phone.
