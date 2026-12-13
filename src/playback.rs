@@ -41,6 +41,7 @@ pub struct Start {
 
 pub async fn start(state: &State, device: &str, p: Start) -> Result<Value> {
     let item = db::item(&state.db.lock().unwrap(), &p.item_id)?;
+    anyhow::ensure!(item.kind != "games", "Open this cartridge in the game player.");
     let file = library::validated(state, &item)?;
     let position = if p.position.is_finite() {
         p.position.clamp(0.0, item.duration.max(0.0))

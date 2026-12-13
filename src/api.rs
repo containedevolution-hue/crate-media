@@ -174,6 +174,7 @@ async fn guard(
     request: axum::extract::Request,
     next: axum::middleware::Next,
 ) -> Response {
+    let game_page = request.uri().path() == "/games/index.html";
     let headers = request.headers();
     let host = headers
         .get(header::HOST)
@@ -208,8 +209,9 @@ async fn guard(
     let h = response.headers_mut();
     h.insert("x-content-type-options", "nosniff".parse().unwrap());
     h.insert("referrer-policy", "no-referrer".parse().unwrap());
-    h.insert("x-frame-options", "DENY".parse().unwrap());
+    h.insert("x-frame-options", if game_page { "SAMEORIGIN" } else { "DENY" }.parse().unwrap());
     h.insert("content-security-policy","default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self'; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'".parse().unwrap());
+    if game_page { h.insert("content-security-policy", "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; media-src 'self' blob:; frame-ancestors 'self'; base-uri 'none'; object-src 'none'".parse().unwrap()); }
     response
 }
 async fn status() -> Json<Value> {
@@ -315,8 +317,8 @@ async fn roots(S(state): S<State>, headers: HeaderMap) -> ApiResult {
 async fn add_root(S(state): S<State>, headers: HeaderMap, Json(body): Json<Value>) -> ApiResult {
     write_owner(&state, &headers)?;
     let kind = text(&body, "kind", 20)?;
-    if !["movies", "tv", "music"].contains(&kind) {
-        return Err(bad("Choose Movies, TV Shows or Music."));
+    if !["movies", "tv", "music", "games"].contains(&kind) {
+        return Err(bad("Choose Movies, TV Shows, Music or Games."));
     }
     let path = std::fs::canonicalize(text(&body, "path", 32768)?)
         .map_err(|_| bad("Choose an existing folder on this computer."))?;

@@ -1,5 +1,9 @@
 # Build and release
 
+Game player source and its locally bundled binjgb core live under `web/src/games`. The web build assembles `web/dist/games`; Android's build copies that output into its generated assets directory. Game code and the WebAssembly core load only when Play opens a cartridge. Android therefore also requires the web Node dependencies. The core's MIT license ships with both products.
+
+`artwork/crate-media-original.png` is the original identity artwork. `scripts/prepare-artwork.ps1` prepares its browser PNG, Android-safe PNG and multi-resolution Windows ICO after an artwork change. Commit those runtime formats with the original. Windows resource compilation embeds the ICO in the server and installer; the installer also assigns it to the Start shortcuts. Android copies its PNG into generated resources during the build.
+
 Builds require Windows x64, Rust with the MSVC toolchain and Visual C++ build tools, Node.js/npm, JDK 17 or newer compatible with Gradle, and Android SDK platform/build tools 36. FFmpeg/FFprobe and Caddy are runtime programs installed separately. No hosted build or runtime account is required for local builds.
 
 ```powershell

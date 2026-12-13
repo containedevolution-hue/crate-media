@@ -97,7 +97,7 @@ $entries=@(
     @('Add media folders',('-NoProfile -ExecutionPolicy Bypass -File "'+(Join-Path $install 'scripts/add-media-folders.ps1')+'"')),
     @('Uninstall Crate media',('-NoProfile -ExecutionPolicy Bypass -File "'+(Join-Path $install 'scripts/uninstall.ps1')+'"'))
 )
-foreach($entry in $entries){$shortcut=$shell.CreateShortcut((Join-Path $start ($entry[0]+'.lnk')));$shortcut.TargetPath=Join-Path $PSHOME 'powershell.exe';$shortcut.Arguments=$entry[1];$shortcut.WorkingDirectory=$install;$shortcut.Save()}
+foreach($entry in $entries){$shortcut=$shell.CreateShortcut((Join-Path $start ($entry[0]+'.lnk')));$shortcut.TargetPath=Join-Path $PSHOME 'powershell.exe';$shortcut.Arguments=$entry[1];$shortcut.WorkingDirectory=$install;$shortcut.IconLocation=(Join-Path $install 'artwork/crate-media.ico');$shortcut.Save()}
 $script:InstallStage='Starting the Crate media service';Write-Host $script:InstallStage
 Start-Service CrateMedia
 (Get-Service CrateMedia).WaitForStatus('Running',[TimeSpan]::FromSeconds(30))

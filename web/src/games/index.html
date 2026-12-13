@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Crate game player</title><link rel="stylesheet" href="player.css"><script defer src="gb-player.js"></script><script type="module" src="player.js"></script></head>
+<body><main id="game" data-layout="auto">
+<header><strong id="title">Opening game…</strong><button id="close" aria-label="Close game">✕</button></header>
+<section class="play-area" aria-label="Game player">
+  <div class="direction"><div id="stick" class="stick" role="group" aria-label="Joystick"><span id="thumb"></span></div><div id="dpad" class="dpad" role="group" aria-label="Directional pad" hidden><button data-key="up" aria-label="Up">▲</button><button data-key="left" aria-label="Left">◀</button><button data-key="right" aria-label="Right">▶</button><button data-key="down" aria-label="Down">▼</button></div></div>
+  <div class="center"><div class="display"><canvas id="screen" width="160" height="144" aria-label="Game screen"></canvas><p id="status" role="status">Loading cartridge…</p></div><div class="system"><button data-key="select">SELECT</button><button data-key="start">START</button></div></div>
+  <div class="actions"><button data-key="b" aria-label="B">B</button><button data-key="a" aria-label="A">A</button></div>
+</section>
+<footer><button id="settings" class="settings" aria-label="Game settings" aria-expanded="false">☰</button><div id="options" class="options" hidden><button id="control" aria-pressed="false">Use D-pad</button><label>Orientation <select id="orientation"><option value="auto">Automatic</option><option value="portrait">Lock portrait</option><option value="landscape">Lock landscape</option></select></label><button id="pause">Pause</button><button id="sound" aria-pressed="false">Sound on</button><span id="hint"></span></div></footer>
+</main></body></html>

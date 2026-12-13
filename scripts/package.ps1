@@ -20,7 +20,7 @@ try{
     Copy-Item -LiteralPath target/release/crate-media.exe -Destination $stage
     Copy-Item -LiteralPath scripts/open-library.cmd -Destination (Join-Path $stage 'Open Crate media.cmd')
     Copy-Item -LiteralPath web/dist -Destination (Join-Path $stage web) -Recurse
-    foreach($name in @('README.md','LICENSE','NOTICE','THIRD_PARTY_NOTICES.md','licenses','docs','scripts')){Copy-Item -LiteralPath $name -Destination $stage -Recurse}
+    foreach($name in @('README.md','LICENSE','NOTICE','THIRD_PARTY_NOTICES.md','artwork','licenses','docs','scripts')){Copy-Item -LiteralPath $name -Destination $stage -Recurse}
     $portable=Join-Path $root 'dist/Crate-media-Windows-x64.zip'
     Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $portable -Force
     Copy-Item -LiteralPath $portable -Destination (Join-Path $setup payload.zip) -Force

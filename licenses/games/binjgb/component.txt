@@ -1,0 +1,5 @@
+binjgb - Game Boy and Game Boy Color WebAssembly emulator
+Copyright (c) 2016 Ben Smith
+MIT License; see LICENSE.
+Source: https://github.com/binji/binjgb
+Bundled locally; no hosted emulator service or ROM collection.

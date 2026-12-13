@@ -1,6 +1,7 @@
 mod api;
 mod config;
 mod db;
+mod games;
 mod library;
 mod platform;
 mod playback;

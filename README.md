@@ -2,7 +2,7 @@
 
 ## What it is
 
-- Your own movies, TV shows and music, streamed from your home Windows computer. Open Crate media on an Android phone or in a computer's browser. The home computer and media drive must stay on and connected.
+- Your own movies, TV shows, music and Game Boy/Game Boy Color games, supplied from your home Windows computer. Open Crate media on an Android phone or in a computer's browser. The home computer and media drive must stay on for files that are not kept on the phone.
 
 - A standalone, open-source project. Your collection, connection keys and device approvals stay on your home computer. Contained Evolution sign-in and storage are not involved. There is no Crate media subscription or media relay.
 
@@ -48,6 +48,14 @@
 
 ## Tools and capabilities inside it
 
+- Open **Games → Add games** in the browser to add Game Boy (`.gb`) or Game Boy Color (`.gbc`) files, or a ZIP containing them. Each cartridge must be under 16 MB. A ZIP can be up to 32 MB, with up to 50 cartridges and 128 MB unpacked. Other consoles are not included. **Server → Add games** can also index a folder containing unpacked cartridges.
+
+- On Android, open **Games → Add games from phone → Add files from phone**. You can add cartridges or ZIP collections. Phone cartridges use the same Wi-Fi copying and **Keep on phone** controls as the rest of the collection. Folder watching finds unpacked `.gb` and `.gbc` files.
+
+- Choose a game and **Play**. The player fills the screen and has **A**, **B**, **START**, **SELECT** and a joystick. Open the round **☰** control at the bottom left for settings; the options scroll sideways in their own bottom strip. **Use D-pad** or **Use joystick** changes the control immediately. **Orientation** chooses automatic, locked portrait or locked landscape. Browsers that cannot lock physical rotation still apply the chosen player layout; Android locks the device orientation. **✕** closes the game and returns to your collection.
+
+- Game settings also offer **Pause**, **Resume** and sound on/off. Keyboard controls are arrows or W/A/S/D for direction, X for A, Z for B, Enter for Start and Shift for Select. Leaving the player pauses the game; choose **Resume** to continue.
+
 - Movie shelves, TV shows with seasons and episodes, albums, artists, songs and search. Artwork and details can be edited on a paired device.
 
 - Music playlists, a play queue, previous and next, shuffle and repeat. Android music continues with the screen locked and supplies system media, Bluetooth and notification controls. Android pauses video when the app leaves the foreground.
@@ -71,6 +79,10 @@
 - No direct connection to a Contained Evolution app or tool is included. The [versioned API](docs/api.md) allows a future player to connect with the same device approval process.
 
 ## Your work
+
+- Game progress is kept automatically on the device where you play, separately from the original cartridge. Returning to that game on the same device resumes it. Cartridge file copying does not synchronize game progress between devices. Clearing browser data or uninstalling Android removes that device's game progress. Games and their progress do not use Contained Evolution Account storage. Previously stored CE cartridges remain there; download and add them to Crate explicitly if you want them in this collection.
+
+- The app's Windows, Android and browser artwork uses the [original black record crate](artwork/crate-media-original.png): a CM monogram on the record and a ticket tucked into the crate.
 
 - Sessions uses the current Windows profile and its signed-in Codex account. Each home computer serves one active owner workspace at a time. Use separate Windows profiles for separate owners. Sign out and revoke owner devices before switching profiles. New profiles start with empty dictionaries. The private dictionary, waiting replies, saved progress and protected provider keys stay under the Windows profile. Applied library edits are visible to people with media access. Lyrics stay in the owner's private collection. Assistant providers and Android speech services have their own data practices.
 

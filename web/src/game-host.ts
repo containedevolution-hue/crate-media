@@ -1,0 +1,10 @@
+export function openGame(id:string,title:string,onError:(s:string)=>void){
+    const host=document.createElement('section');host.setAttribute('role','dialog');host.setAttribute('aria-label',title);host.className='crate-game-fullscreen';
+    const frame=document.createElement('iframe');frame.title=title;frame.src='/games/index.html';frame.allow='autoplay; fullscreen';host.append(frame);document.body.append(host);
+    const previousFocus=document.activeElement as HTMLElement|null;let closed=false;
+    const close=()=>{if(closed)return;closed=true;removeEventListener('message',message);document.removeEventListener('fullscreenchange',fullscreen);if(document.fullscreenElement===host)void document.exitFullscreen().catch(()=>{});host.remove();document.body.classList.remove('game-open');previousFocus?.focus();};
+    const fullscreen=()=>{if(!document.fullscreenElement)frame.contentWindow?.postMessage({type:'crate-game-pause'},location.origin);};
+    const message=async(event:MessageEvent)=>{if(event.source!==frame.contentWindow||event.origin!==location.origin)return;if(event.data?.type==='crate-game-close'){close();return}if(event.data?.type!=='crate-game-ready')return;try{const info=await fetch(`/api/v1/items/${id}/download`,{credentials:'same-origin'});if(!info.ok)throw Error('This game is unavailable. Reconnect the library drive.');const meta=await info.json();if(meta.size>16_000_000||meta.size<0x150)throw Error('Choose a cartridge under 16 MB.');const r=await fetch(meta.url,{credentials:'same-origin',headers:{'If-Match':`"${meta.revision}"`}});if(!r.ok)throw Error('The game changed or the computer disconnected. Open it again.');const rom=await r.arrayBuffer();if(closed)return;frame.contentWindow!.postMessage({type:'crate-game-start',rom,title,identity:location.origin+'|'+id},location.origin,[rom]);frame.focus();}catch(e){close();onError(e instanceof Error?e.message:'Could not open this cartridge.');}};
+    addEventListener('message',message);document.addEventListener('fullscreenchange',fullscreen);document.body.classList.add('game-open');void host.requestFullscreen?.().catch(()=>{});
+    return close;
+}

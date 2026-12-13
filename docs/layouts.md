@@ -2,7 +2,7 @@
 
 These are the reusable layouts for the browser and Android interfaces. Use the same control names and content order when adding another instance.
 
-- **Navigation:** Crate media identity, then Home, Movies, TV Shows, Music, Sessions for the unlocked Windows owner, and Search. Browser Server controls appear only for the locally unlocked owner. Android Connection supplies the server address and pairing entry. Android On phone opens storage and transfer controls.
+- **Navigation:** Crate media identity, then Home, Movies, TV Shows, Music, Games, Sessions for the unlocked Windows owner, and Search. Browser Server controls appear only for the locally unlocked owner. Android Connection supplies the server address and pairing entry. Android On phone opens storage and transfer controls.
 
 - **Poster card:** Artwork or a title initial, a progress strip when partly watched, then title and a short supporting line. Movies and shows use portrait artwork. Music albums and artists use square artwork. Selecting the card opens the relevant title or group.
 
@@ -21,6 +21,12 @@ These are the reusable layouts for the browser and Android interfaces. Use the s
 - **Phone storage:** Close at the top; explanation of phone copies; current transfer status; Keep the full home library; Music/Movies/TV selection; Add files from phone; Watch a phone folder with removable watch choices; Sync now; Direct Wi-Fi or USB with an optional private address, Find computer addresses and Save connection and sync; then per-file transfer states. Removing a phone entry preserves its original and any completed computer copy.
 
 All screens use charcoal, warm neutral text and red highlights. Artwork comes from the person's collection. No navy blue, externally hosted fonts, remote sample posters or invented library entries are used.
+
+- **Game player:** Full-screen charcoal player with the title and an always available close X at the top. Portrait puts the game display and Start/Select above the joystick or D-pad and A/B buttons. Landscape places directional controls on the left, display and Start/Select in the middle, and A/B on the right. A reserved bottom strip contains the round three-line settings control at the left. It opens options toward the right; the options scroll horizontally within that strip. The strip never overlays the display or controls. Options are the immediate joystick/D-pad toggle, Automatic/Lock portrait/Lock landscape, Pause/Resume and Sound on/off.
+
+- **Game importing:** Browser Games uses the existing section heading, cards and details, with Add games alongside the heading. Android Games uses the same collection layout and opens On phone for adding files. Server uses its existing folder choices with Add games. ZIP contents supply cartridge files only; no archive directory becomes a destination path.
+
+- **App artwork:** White background, black lattice crate, black vinyl record with a coral CM crate monogram label, and an ivory ticket with the visible endings of Crate and Media. The original is in [artwork](../artwork/crate-media-original.png). Windows, Android and browser icon formats derive from it.
 
 - **Owner navigation** adds Sessions beside Android's On phone and Connection. Sessions, Dictionary, Connections and Settings share a horizontally scrolling selector and listening controls. In the Windows owner view, Sessions uses the same chips as Music for Conversations, Replies, Dictionary, Connections, Settings and Owner access. Owner access keeps the device count, code and revoke action together. Shared users see only the media navigation.
 - **Conversation row** shows the name, follow state and short distinguishing ID. The conversation opens with its name, actions, notification choice, messages, draft and send controls. Each approval shows the requesting session, folder, reason and command where provided.

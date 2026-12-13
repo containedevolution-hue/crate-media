@@ -46,6 +46,8 @@ For a direct file, seek to the desired media time. For a prepared stream, stop t
 
 ## Local administration
 
+Games use the ordinary authenticated original-file download endpoint. Games uploads accept only `.gb` and `.gbc` files from 336 through 16,000,000 bytes. ZIP expansion happens on the client with size and integrity checks; archive paths never become server destinations. Games are indexed with kind `games` and container `gb` or `gbc`. The audio/video playback-session endpoint rejects games. Emulation and per-device progress storage belong to the game player.
+
 `/admin/*` is unavailable through the public HTTPS listener. On loopback it requires the private owner credential. Browser writes require the local Origin. The Start menu shortcut exchanges the locally stored key for an HttpOnly owner cookie; its URL fragment is immediately cleared from the page. Native players must not request or store the owner key.
 
 Local administration covers status, directories, roots, scan, settings, invitations, pending approval and devices. These endpoints are for the included management interface, not remote player setup. A proxy forwarding localhost headers does not grant owner access.
@@ -56,7 +58,7 @@ All these endpoints require normal device authentication. `GET /connection` retu
 
 `GET /items/{id}/download` returns `{name,size,revision,url}` for the original file. Request `url` using one byte range and `If-Match: "revision"`. A changed source returns 412; discard that file's partial download and fetch fresh metadata. Downloads check device revocation while sending. Downloaded copies are outside server revocation control.
 
-`POST /transfers/uploads` accepts `{request_id,name,kind,size,sha256}`. Kinds are `music`, `movies`, `tv`; supported extensions match the scanner. Each file is limited to 100 GB. `request_id` is a client-generated identifier, stable across retries. It returns `{id,offset,complete,item_id,name}`. A different explicit addition must get a different request ID, even if the name matches.
+`POST /transfers/uploads` accepts `{request_id,name,kind,size,sha256}`. Kinds are `music`, `movies`, `tv`, `games`; supported extensions match the scanner. Each file is limited to 100 GB. `request_id` is a client-generated identifier, stable across retries. It returns `{id,offset,complete,item_id,name}`. A different explicit addition must get a different request ID, even if the name matches.
 
 `GET /transfers/uploads/{id}` returns the current offset. `PUT /transfers/uploads/{id}?offset=N` appends raw chunks of at most 4 MiB. A mismatched offset returns 409: query the status and resume. Only the device that began a transfer can access it.
 

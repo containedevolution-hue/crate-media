@@ -80,7 +80,9 @@ pub async fn scan(state: State) {
                     .and_then(|s| s.to_str())
                     .unwrap_or("")
                     .to_lowercase();
-                let supported = if kind == "music" {
+                let supported = if kind == "games" {
+                    ["gb", "gbc"].contains(&ext.as_str())
+                } else if kind == "music" {
                     [
                         "mp3", "flac", "m4a", "aac", "ogg", "opus", "wav", "wma", "aiff", "alac",
                     ]
@@ -116,12 +118,29 @@ pub async fn scan(state: State) {
                         Ok((r.get(0)?, r.get(1)?))
                     })
                     .ok();
-                if old.is_some_and(|(t, d)| t == mtime && d > 0.0) {
+                if old.is_some_and(|(t, d)| t == mtime && (d > 0.0 || kind == "games")) {
                     let _ = state
                         .db
                         .lock()
                         .unwrap()
                         .execute("UPDATE items SET available=1 WHERE id=?1", [&id]);
+                    continue;
+                }
+                if kind == "games" {
+                    if crate::games::validate(&real).is_err() {
+                        continue;
+                    }
+                    let title = real
+                        .file_stem()
+                        .unwrap_or_default()
+                        .to_string_lossy()
+                        .replace('_', " ");
+                    let system = if ext == "gbc" {
+                        "Game Boy Color"
+                    } else {
+                        "Game Boy"
+                    };
+                    state.db.lock().unwrap().execute("INSERT INTO items(id,root_id,path,kind,title,container,width,height,details,available,added,mtime) VALUES(?1,?2,?3,'games',?4,?5,160,144,?6,1,?7,?8) ON CONFLICT(path) DO UPDATE SET available=1,container=excluded.container,mtime=excluded.mtime",rusqlite::params![id,root_id,real.to_string_lossy(),title,ext,json!({"system":system,"audio":[],"subtitles":[]}).to_string(),now(),mtime]).ok();
                     continue;
                 }
                 let probe=tokio::process::Command::new(&config.ffprobe).args(["-v","error","-show_entries","format=duration,format_name,bit_rate:format_tags=title,artist,album,track:stream=index,codec_name,codec_type,width,height:stream_tags=language,title","-of","json"]).arg(&real).kill_on_drop(true).output();

@@ -2,10 +2,12 @@ plugins { id("com.android.application"); id("org.jetbrains.kotlin.android"); id(
 android {
     namespace = "org.cratemedia.app"
     compileSdk = 36
-    defaultConfig { applicationId="org.cratemedia.app"; minSdk=26; targetSdk=36; versionCode=6; versionName="0.3.2" }
+    defaultConfig { applicationId="org.cratemedia.app"; minSdk=26; targetSdk=36; versionCode=7; versionName="0.4.0" }
     compileOptions { sourceCompatibility=JavaVersion.VERSION_17; targetCompatibility=JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget="17" }
     buildFeatures { compose=true }
+    sourceSets.getByName("main").assets.srcDir(layout.buildDirectory.dir("generated/game-assets"))
+    sourceSets.getByName("main").res.srcDir(layout.buildDirectory.dir("generated/icon-res"))
     signingConfigs {
         create("release") {
             val path=System.getenv("CRATE_KEYSTORE")
@@ -41,3 +43,19 @@ tasks.register("exportRuntimeNotices") {
         })
     }
 }
+
+val buildGameWeb by tasks.registering(Exec::class) {
+    workingDir(rootProject.file("../web"))
+    commandLine("cmd", "/c", "npm.cmd run build")
+}
+val copyGameAssets by tasks.registering(Sync::class) {
+    dependsOn(buildGameWeb)
+    from(rootProject.file("../web/dist/games"))
+    into(layout.buildDirectory.dir("generated/game-assets/games"))
+}
+val copyCrateIcon by tasks.registering(Copy::class) {
+    from(rootProject.file("../artwork/android-512.png"))
+    into(layout.buildDirectory.dir("generated/icon-res/drawable-nodpi"))
+    rename { "ic_crate.png" }
+}
+tasks.named("preBuild") { dependsOn(copyGameAssets, copyCrateIcon) }

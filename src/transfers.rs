@@ -117,6 +117,7 @@ fn valid_name(name: &str, kind: &str) -> bool {
     }
     let ext = name.rsplit('.').next().unwrap_or("").to_lowercase();
     match kind {
+        "games" => ["gb", "gbc"].contains(&ext.as_str()),
         "music" => [
             "mp3", "flac", "m4a", "aac", "ogg", "opus", "wav", "wma", "aiff", "alac",
         ]
@@ -193,13 +194,14 @@ async fn begin(S(s): S<State>, h: HeaderMap, Json(b): Json<Begin>) -> Result {
     if !valid_name(&b.name, &b.kind)
         || b.size == 0
         || b.size > 100 * 1024 * 1024 * 1024
+        || (b.kind == "games" && !(0x150..=16_000_000).contains(&b.size))
         || b.request_id.len() > 100
         || b.request_id.is_empty()
         || b.sha256.len() != 64
         || !b.sha256.bytes().all(|c| c.is_ascii_hexdigit())
     {
         return Err(bad(
-            "Choose a movie, TV episode or music file with a regular filename (up to 100 GB).",
+            "Choose a game, movie, TV episode or music file with a regular filename (up to 100 GB).",
         ));
     }
     let old: Option<String> =
@@ -315,36 +317,40 @@ async fn complete(S(s): S<State>, h: HeaderMap, Path(id): Path<String>) -> Resul
     .await
     .map_err(bad)?
     .map_err(bad)?;
-    let probe = s.config.read().await.ffprobe.clone();
-    let output = tokio::time::timeout(
-        std::time::Duration::from_secs(30),
-        tokio::process::Command::new(probe)
-            .args([
-                "-v",
-                "error",
-                "-show_entries",
-                "stream=codec_type",
-                "-of",
-                "json",
-            ])
-            .arg(&p)
-            .kill_on_drop(true)
-            .output(),
-    )
-    .await
-    .map_err(bad)?
-    .map_err(bad)?;
-    let info: Value = serde_json::from_slice(&output.stdout)
-        .map_err(|_| bad("The file could not be read as media."))?;
-    if !output.status.success()
-        || !info["streams"].as_array().is_some_and(|v| {
-            v.iter()
-                .any(|x| x["codec_type"] == if u.kind == "music" { "audio" } else { "video" })
-        })
-    {
-        return Err(bad(
-            "This file does not contain the selected type of media.",
-        ));
+    if u.kind == "games" {
+        crate::games::validate(&p).map_err(bad)?;
+    } else {
+        let probe = s.config.read().await.ffprobe.clone();
+        let output = tokio::time::timeout(
+            std::time::Duration::from_secs(30),
+            tokio::process::Command::new(probe)
+                .args([
+                    "-v",
+                    "error",
+                    "-show_entries",
+                    "stream=codec_type",
+                    "-of",
+                    "json",
+                ])
+                .arg(&p)
+                .kill_on_drop(true)
+                .output(),
+        )
+        .await
+        .map_err(bad)?
+        .map_err(bad)?;
+        let info: Value = serde_json::from_slice(&output.stdout)
+            .map_err(|_| bad("The file could not be read as media."))?;
+        if !output.status.success()
+            || !info["streams"].as_array().is_some_and(|v| {
+                v.iter()
+                    .any(|x| x["codec_type"] == if u.kind == "music" { "audio" } else { "video" })
+            })
+        {
+            return Err(bad(
+                "This file does not contain the selected type of media.",
+            ));
+        }
     }
     let root = owned_dir(&s, &format!("incoming/{}", u.kind))?;
     let root_id = hash(&format!("incoming|{}", u.kind));

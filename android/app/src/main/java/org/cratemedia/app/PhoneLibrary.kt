@@ -56,7 +56,14 @@ object PhoneLibrary {
     }
     fun localUri(id:String):String?=items().find{it.id==id}?.raw?.optString("local_uri")?.takeIf{it.isNotEmpty()}
     fun kept(id:String):Boolean=read{it.getJSONObject("downloads").has(id)}
-    fun forgetImport(id:String){edit{d->d.put("imports",JSONArray(d.getJSONArray("imports").objects().filter{it.optString("id")!=id&&it.optString("remote_id")!=id}))}}
+    fun forgetImport(id:String){
+        val removed=read{d->d.getJSONArray("imports").objects().filter{it.optString("id")==id||it.optString("remote_id")==id}}
+        edit{d->d.put("imports",JSONArray(d.getJSONArray("imports").objects().filter{it.optString("id")!=id&&it.optString("remote_id")!=id}))}
+        // These are Crate's extracted ZIP copies, never the selected source ZIP
+        // or an original file belonging to Android Files.
+        val owned=File(context.filesDir,"game-imports").canonicalFile
+        for(row in removed)runCatching{val uri=Uri.parse(row.optString("uri"));if(uri.scheme=="file"){val file=File(uri.path!!).canonicalFile;if(file.path.startsWith(owned.path+File.separator)&&file.isFile){file.delete();file.parentFile?.delete()}}}
+    }
     fun state(id:String):String=read{d->d.getJSONObject("downloads").optJSONObject(id)?.let{if(it.optBoolean("ready"))"On phone"else it.optString("status","Waiting for Wi-Fi")}?:""}
     fun keep(item:Item,value:Boolean){edit{d->if(!value)d.put("keep_all",false);if(value)d.getJSONObject("downloads").put(item.id,JSONObject().put("ready",false).put("status","Waiting for Wi-Fi"))else d.getJSONObject("downloads").remove(item.id)};if(!value){File(directory(),digest(item.id)+".media").delete();File(directory(),digest(item.id)+".part").delete()};schedule(true)}
     fun keepAll(value:Boolean){edit{d->d.put("keep_all",value);if(value)d.getJSONArray("catalog").objects().forEach{i->if(!d.getJSONObject("downloads").has(i.getString("id"))&&d.getJSONArray("imports").objects().none{it.optString("remote_id")==i.getString("id")})d.getJSONObject("downloads").put(i.getString("id"),JSONObject().put("ready",false))}};schedule(true)}
@@ -71,17 +78,21 @@ object PhoneLibrary {
             val details=info(uri);val fingerprint=digest(uri.toString()+"|"+details.second+"|"+(DocumentFile.fromSingleUri(context,uri)?.lastModified()?:0))
             if(watch&&read{d->d.getJSONArray("imports").objects().any{it.optString("fingerprint")==fingerprint}})continue
             val id="phone-"+UUID.randomUUID();val item=JSONObject().put("id",id).put("kind",kind).put("title",details.first.substringBeforeLast('.')).put("available",true).put("added",System.currentTimeMillis()/1000)
-            runCatching{android.media.MediaMetadataRetriever().use{m->m.setDataSource(context,uri);item.put("duration",(m.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_DURATION)?.toDoubleOrNull()?:0.0)/1000);m.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_TITLE)?.let{item.put("title",it)};item.put("artist",m.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_ARTIST)?:"").put("album",m.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_ALBUM)?:"")}}
-            require(supported(details.first,kind)){"Choose a supported music or video file."}
+            if(kind!="games")runCatching{android.media.MediaMetadataRetriever().use{m->m.setDataSource(context,uri);item.put("duration",(m.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_DURATION)?.toDoubleOrNull()?:0.0)/1000);m.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_TITLE)?.let{item.put("title",it)};item.put("artist",m.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_ARTIST)?:"").put("album",m.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_ALBUM)?:"")}}
+            if(kind=="games"){
+                var size=0L;context.contentResolver.openInputStream(uri)!!.use{input->val b=ByteArray(65536);while(true){val n=input.read(b);if(n<0)break;size+=n;require(size<=16_000_000){"Choose a cartridge under 16 MB."}}};require(size>=0x150){"This cartridge is incomplete."}
+                item.put("container",details.first.substringAfterLast('.').lowercase())
+            }
+            require(supported(details.first,kind)){"Choose a supported game, music or video file."}
             edit{it.getJSONArray("imports").put(JSONObject().put("id",id).put("uri",uri.toString()).put("kind",kind).put("name",details.first).put("size",details.second).put("fingerprint",fingerprint).put("item",item).put("request",UUID.randomUUID().toString()).put("status","Waiting for Wi-Fi"))}
         };schedule(true)
     }
-    private fun info(uri:Uri):Pair<String,Long>{var name="";var size=-1L;context.contentResolver.query(uri,arrayOf(OpenableColumns.DISPLAY_NAME,OpenableColumns.SIZE),null,null,null)?.use{if(it.moveToFirst()){name=it.getString(0)?:"";if(!it.isNull(1))size=it.getLong(1)}};require(name.isNotBlank()){ "This file has no name." };return name.replace(Regex("[\\\\/:*?\"<>|\\p{Cntrl}]"),"_").take(180) to size}
+    private fun info(uri:Uri):Pair<String,Long>{if(uri.scheme=="file"){val f=File(uri.path!!);return f.name to f.length()};var name="";var size=-1L;context.contentResolver.query(uri,arrayOf(OpenableColumns.DISPLAY_NAME,OpenableColumns.SIZE),null,null,null)?.use{if(it.moveToFirst()){name=it.getString(0)?:"";if(!it.isNull(1))size=it.getLong(1)}};require(name.isNotBlank()){ "This file has no name." };return name.replace(Regex("[\\\\/:*?\"<>|\\p{Cntrl}]"),"_").take(180) to size}
     fun watch(uri:Uri,kind:String){edit{d->if(d.getJSONArray("folders").objects().none{it.optString("uri")==uri.toString()})d.getJSONArray("folders").put(JSONObject().put("uri",uri.toString()).put("kind",kind))};schedule(true)}
     fun folders():List<JSONObject> = read{it.getJSONArray("folders").objects()}
     fun unwatch(uri:String){edit{d->d.put("folders",JSONArray(d.getJSONArray("folders").objects().filter{it.optString("uri")!=uri}))}}
     private suspend fun scanFolders(){for(f in folders()){val tree=DocumentFile.fromTreeUri(context,Uri.parse(f.getString("uri")))?:continue;val stack=java.util.ArrayDeque<DocumentFile>();stack.add(tree);var count=0;while(stack.isNotEmpty()&&count++<10000){currentCoroutineContext().ensureActive();for(child in stack.removeLast().listFiles()){if(child.isDirectory)stack.add(child)else if(child.isFile&&supported(child.name?:"",f.getString("kind")))add(listOf(child.uri),f.getString("kind"),true)}}}}
-    private fun supported(name:String,kind:String)=name.substringAfterLast('.').lowercase() in if(kind=="music")listOf("mp3","flac","m4a","aac","ogg","opus","wav","wma","aiff","alac")else listOf("mkv","mp4","m4v","avi","mov","webm","mpg","mpeg","ts","m2ts","vob","wmv")
+    private fun supported(name:String,kind:String)=name.substringAfterLast('.').lowercase() in if(kind=="games")listOf("gb","gbc")else if(kind=="music")listOf("mp3","flac","m4a","aac","ogg","opus","wav","wma","aiff","alac")else listOf("mkv","mp4","m4v","avi","mov","webm","mpg","mpeg","ts","m2ts","vob","wmv")
     fun schedule(now:Boolean=false){if(Vault.token.isEmpty())return;val manager=WorkManager.getInstance(context);val constraints=Constraints.Builder().setRequiredNetworkType(NetworkType.UNMETERED).build();manager.enqueueUniquePeriodicWork("crate-periodic",ExistingPeriodicWorkPolicy.KEEP,PeriodicWorkRequestBuilder<SyncWorker>(15,TimeUnit.MINUTES).setConstraints(constraints).build());if(now)manager.enqueueUniqueWork("crate-sync",ExistingWorkPolicy.KEEP,OneTimeWorkRequestBuilder<SyncWorker>().setConstraints(if(directAddress.isNotEmpty())Constraints.NONE else Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()).setBackoffCriteria(BackoffPolicy.EXPONENTIAL,30,TimeUnit.SECONDS).build())}
     private fun wifi():Boolean{val c=context.getSystemService(ConnectivityManager::class.java);return c.getNetworkCapabilities(c.activeNetwork)?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)==true}
     suspend fun sync()=transferLock.withLock{withContext(Dispatchers.IO){
