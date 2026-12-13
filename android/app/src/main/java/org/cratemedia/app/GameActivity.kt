@@ -29,7 +29,7 @@ class GameActivity:ComponentActivity(){
         WindowInsetsControllerCompat(window,window.decorView).apply{hide(WindowInsetsCompat.Type.systemBars());systemBarsBehavior=WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE}
         window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         web=WebView(this);web.setBackgroundColor(Color.rgb(18,17,17));setContentView(web)
-        web.settings.apply{javaScriptEnabled=true;domStorageEnabled=true;allowFileAccess=false;allowContentAccess=false;javaScriptCanOpenWindowsAutomatically=false;setSupportMultipleWindows(false);mediaPlaybackRequiresUserGesture=false;mixedContentMode=WebSettings.MIXED_CONTENT_NEVER_ALLOW}
+        web.settings.apply{javaScriptEnabled=true;domStorageEnabled=true;setSupportZoom(false);allowFileAccess=false;allowContentAccess=false;javaScriptCanOpenWindowsAutomatically=false;setSupportMultipleWindows(false);mediaPlaybackRequiresUserGesture=false;mixedContentMode=WebSettings.MIXED_CONTENT_NEVER_ALLOW}
         web.addJavascriptInterface(object{
             @JavascriptInterface fun close(){runOnUiThread{finish()}}
             @JavascriptInterface fun orientation(value:String){runOnUiThread{requestedOrientation=when(value){"portrait"->ActivityInfo.SCREEN_ORIENTATION_PORTRAIT;"landscape"->ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE;else->ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR}}}

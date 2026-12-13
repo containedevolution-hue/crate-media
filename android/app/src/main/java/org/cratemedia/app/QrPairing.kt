@@ -40,7 +40,7 @@ internal fun rememberPairScanner(onMedia: () -> Unit, onOwner: () -> Unit): () -
                 val data = JSONObject().put("name", Build.MODEL).put(if (owner) "ticket" else "code", ticket)
                 val request = post(if (owner) "owner-request" else "request", data, paired)
                 val access = if (owner) "Owner · media and private Sessions" else "Media only"
-                message = "$access\n$server\n\nMatch this text on Windows and approve the request there.\n\n" + request.getString("verification")
+                message = "$access\n$server\n\nMatch on Windows · approve there.\n\n" + request.getString("verification")
                 val claim = JSONObject().put("id", request.getString("id")).put("poll", request.getString("poll"))
                 repeat(150) {
                     delay(2000)

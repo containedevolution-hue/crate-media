@@ -38,13 +38,13 @@
 
 - In the player, choose audio, subtitles and quality when needed. **Original** asks for direct playback when the device supports it. Otherwise the computer prepares a compatible stream. Changing position in a prepared stream starts a fresh stream from that point. Playback begins after a small buffer; it does not download your entire collection.
 
-- In Android, open a title and choose **Keep on phone**. Open **On phone** to see transfer status, or turn on **Keep the full home library**. Turn that choice off to stop automatically selecting future titles. Remove individual downloads from their title details. Removing a download leaves the home original in place.
+- In Android, open a title and choose **Keep on phone**. Open **On phone** to see transfer status, or turn on **Keep full library**. Turn that choice off to stop automatically selecting future titles. Remove individual downloads from their title details. Removing a download leaves the home original in place.
 
-- In **On phone**, select **Music**, **Movies** or **TV**, then **Add files from phone**. You can play selected phone originals immediately. **Watch a phone folder** also finds new files in a folder you choose. Android grants access only to your selections. Keep those originals available until their copies finish.
+- In **On phone**, select **Music**, **Movies**, **TV** or **Games**, then **Add files from phone**. After adding files, their collection opens so you can choose one immediately. Open **On phone** again for the file list and short copy status near the top. **Watch folder** also finds new files in a folder you choose. Android grants access only to your selections. Keep those originals available until their copies finish.
 
 - Use **Sync now** on Wi-Fi. Android also schedules background sync, but may delay it while saving battery. Transfers resume after interruptions. Separate additions with matching filenames get numbered names, such as `Song (1).mp3`. A retry of the same transfer does not create an extra copy.
 
-- For a direct Wi-Fi or wired connection, see **Server → Phone storage and direct sync** on the computer. In Android **On phone**, use **Find computer addresses**, choose the matching private address and **Save connection and sync**. For a cable, connect USB and enable **USB tethering** in the phone's connection settings, then select the computer's USB network address. A cable connection depends on device support; it is not ordinary USB file browsing. Clear the optional address to return to the normal home address on Wi-Fi.
+- For a direct Wi-Fi or wired connection, see **Server → Local connection** on the computer. In Android **On phone → Wi-Fi / USB**, use **Find computer addresses**, choose the matching private address and **Save and sync**. For a cable, connect USB and enable **USB tethering** in the phone's connection settings, then select the computer's USB network address. A cable connection depends on device support; it is not ordinary USB file browsing. Clear the optional address to return to the normal home address on Wi-Fi.
 
 ## Tools and capabilities inside it
 
@@ -52,7 +52,9 @@
 
 - On Android, open **Games → Add games from phone → Add files from phone**. You can add cartridges or ZIP collections. Phone cartridges use the same Wi-Fi copying and **Keep on phone** controls as the rest of the collection. Folder watching finds unpacked `.gb` and `.gbc` files.
 
-- Choose a game and **Play**. The player fills the screen and has **A**, **B**, **START**, **SELECT** and a joystick. Open the round **☰** control at the bottom left for settings; the options scroll sideways in their own bottom strip. **Use D-pad** or **Use joystick** changes the control immediately. **Orientation** chooses automatic, locked portrait or locked landscape. Browsers that cannot lock physical rotation still apply the chosen player layout; Android locks the device orientation. **✕** closes the game and returns to your collection.
+- Choose a game and **Play**. The player fills the screen and has **A**, **B**, **START**, **SELECT** and two joysticks: one for left/right and one for up/down. Open the round **☰** control at the bottom left for settings; the options scroll sideways in their own bottom strip. **Use D-pad** or **Use joysticks** changes the control immediately. **Orientation** chooses automatic, locked portrait or locked landscape. Browsers that cannot lock physical rotation still apply the chosen player layout; Android locks the device orientation. **✕** closes the game and returns to your collection.
+
+- Hold a direction while pressing **A** or **B**, or hold **B** and press **A** at the same time. Each button stays held until you release it. You can slide across the connected D-pad, including diagonals. Jumping, running and repeated taps follow the game’s own controls. Crate does not add double-jump or rapid-fire actions.
 
 - Game settings also offer **Pause**, **Resume** and sound on/off. Keyboard controls are arrows or W/A/S/D for direction, X for A, Z for B, Enter for Start and Shift for Select. Leaving the player pauses the game; choose **Resume** to continue.
 

@@ -71,7 +71,13 @@ object PhoneLibrary {
     fun localOnly(id:String)=id.startsWith("phone-")
     fun hasImport(id:String):Boolean=read{it.getJSONArray("imports").objects().any{r->r.optString("id")==id||r.optString("remote_id")==id}}
     fun progress(item:Item,position:Double){edit{it.getJSONObject("progress").put(item.id,JSONObject().put("position",position).put("updated",System.currentTimeMillis()/1000).put("pending",true))}}
-    fun summary():List<String> = read{d->val downloads=d.getJSONObject("downloads");buildList{add("${downloads.keys().asSequence().count{downloads.optJSONObject(it)?.optBoolean("ready")==true}} downloaded · ${d.getJSONArray("imports").length()} phone files");d.getJSONArray("imports").objects().forEach{add(it.optString("name")+" — "+it.optString("status","Waiting for Wi-Fi"))};downloads.keys().forEach{k->val r=downloads.getJSONObject(k);add((d.getJSONArray("catalog").objects().find{it.optString("id")==k}?.optString("title")?:"Download")+" — "+if(r.optBoolean("ready"))"On phone"else r.optString("status","Waiting for Wi-Fi"))}}}
+    data class PhoneFile(val id:String,val title:String,val status:String,val imported:Boolean,val privateCopy:Boolean)
+    fun phoneFiles():List<PhoneFile> = read{d->
+        val catalog=d.getJSONArray("catalog").objects();val sources=d.getJSONArray("imports").objects()
+        val rows=sources.map{r->val id=r.optString("remote_id").ifEmpty{r.getString("id")};val title=catalog.find{it.optString("id")==id}?.optString("title")?:r.getJSONObject("item").optString("title");val uri=Uri.parse(r.optString("uri"));PhoneFile(id,title,if(r.optBoolean("uploaded"))"Copied to computer"else r.optString("status","Waiting for Wi-Fi"),true,uri.scheme=="file"&&uri.path.orEmpty().startsWith(File(context.filesDir,"game-imports").path+File.separator))}.toMutableList()
+        val downloads=d.getJSONObject("downloads");for(id in downloads.keys()){if(rows.any{it.id==id})continue;val r=downloads.getJSONObject(id);rows.add(PhoneFile(id,catalog.find{it.optString("id")==id}?.optString("title")?:"Download",if(r.optBoolean("ready"))"On phone"else r.optString("status","Waiting for Wi-Fi"),false,true))};rows
+    }
+    fun removePhoneFile(file:PhoneFile){if(file.imported)forgetImport(file.id)else keep(Item(JSONObject().put("id",file.id)),false)}
     suspend fun add(uris:List<Uri>,kind:String,watch:Boolean=false)=withContext(Dispatchers.IO){
         for(uri in uris){
             currentCoroutineContext().ensureActive()

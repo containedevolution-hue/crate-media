@@ -94,7 +94,7 @@ async function show(name: string) {
 
 async function ownerAccess(host: HTMLElement) {
     const box = panel(host, 'Owner access');
-    section(box, '<p>Only pair your own phone. Owner access lets it read private conversations, send instructions and review approvals.</p><p>Choose Owner QR code to connect media and Sessions together. On Android choose Scan QR code, then match the text and approve here. For manual entry, pair media through Server first, then use Connection → Owner access on Android.</p>');
+    section(box, '<p>Owner: private conversations, messages and approvals.</p><p>Android: Scan QR code · match before approving.</p>');
     const count = section(box);
     const code = section(box, '', 'pair-number');
     const info = section(box);
@@ -354,7 +354,7 @@ async function connections(host:HTMLElement){
         }
     }
     const assistant=panel(host,'MCP · Model Context Protocol');
-    section(assistant,'Let connected local assistants search your collection and propose changes for review.');
+    section(assistant,'Media search · edits require your approval.');
     const bar=actions(assistant);
     button(bar,config.MCP?'Disconnect MCP':'Enable MCP',()=>configure('MCP',config.MCP?'':'enabled'));
     const suggestions=section(assistant);

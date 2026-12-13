@@ -28,7 +28,7 @@ fun OwnerPairing(done:(Boolean)->Unit){
     val scope=rememberCoroutineScope()
     AlertDialog(onDismissRequest={done(false)},title={Text("Owner access")},text={
         Column{
-            Text("On Windows, open Crate media → Sessions → Owner access → Create code. Enter the 16 characters here.")
+            Text("Windows: Sessions → Owner access → Create code")
             PairingCode(code, true) { code=it; error="" }
             Text(error)
         }
@@ -146,7 +146,7 @@ fun SessionsPanel(exit:()->Unit){
                     var speed by remember{mutableFloatStateOf(Sessions.prefs.getFloat("speed",1f))}
                     Text("Speech speed %.1f×".format(speed))
                     Slider(speed,{speed=it;Sessions.prefs.edit().putFloat("speed",it).apply()},valueRange=0.6f..2f)
-                    Text("Interrupt pauses playback. Background lowers its volume. Announce waits for Play. Silent keeps replies in your queue.")
+                    Text("Interrupt: pause · Background: lower volume · Announce: wait · Silent: queue")
                     Button(onClick={Sessions.logout(context);exit()}){Text("Sign out of Sessions")}
                 }
             }

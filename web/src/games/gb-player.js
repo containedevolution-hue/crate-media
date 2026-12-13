@@ -44,13 +44,16 @@
     const readExtRam = () => withFile(m._ext_ram_file_data_new(e), (ptr, buf) => { m._emulator_write_ext_ram(e, ptr); return new Uint8Array(buf); });
 
     const buttons = { up: m._set_joyp_up, down: m._set_joyp_down, left: m._set_joyp_left, right: m._set_joyp_right, a: m._set_joyp_A, b: m._set_joyp_B, start: m._set_joyp_start, select: m._set_joyp_select };
-    // A tap can start and end between two emulated frames, so hold every press for a minimum time.
-    const MIN_HOLD_MS = 90, downAt = {};
+    // Keep independent button edges until an emulated frame can observe them.
+    // No wall-clock release timers: an old tap must never release a newer hold.
+    const pending = {}, desired = {};
+    for (const name of Object.keys(buttons)) { pending[name] = []; desired[name] = false; }
     const press = (name, down) => {
-      if (down) { downAt[name] = performance.now(); buttons[name]?.(e, true); return; }
-      const wait = MIN_HOLD_MS - (performance.now() - (downAt[name] || 0));
-      if (wait > 0) setTimeout(() => { if (!dead) buttons[name]?.(e, false); }, wait); else buttons[name]?.(e, false);
+      if (!buttons[name] || dead || desired[name] === down) return;
+      desired[name] = down; pending[name].push(down);
     };
+    const inputFrame = () => { for (const name of Object.keys(buttons)) if (pending[name].length) buttons[name](e, pending[name].shift()); };
+    const releaseInputs = () => { for (const name of Object.keys(buttons)) { pending[name].length = 0; desired[name] = false; buttons[name](e, false); } };
 
     const ticks = () => m._emulator_get_ticks_f64(e);
     const next60 = t => { const mod = t - Math.floor(t / TICKS_PER_SEC) * TICKS_PER_SEC; return t + (Math.ceil(Math.ceil((mod + 1) / TICKS_PER_60) * TICKS_PER_60) - mod); };
@@ -66,11 +69,13 @@
         audioStart += AUDIO_FRAMES / audioCtx.sampleRate;
       } else audioStart = now + LATENCY;
     };
+    let inputStarted = false;
     const runUntil = until => {
+      if (!inputStarted) { inputFrame(); inputStarted = true; }
       let n60 = next60(ticks());
       for (;;) {
         const ev = m._emulator_run_until_f64(e, Math.min(until, n60));
-        if (ev & EV_NEW_FRAME) { image.data.set(frame()); ctx.putImageData(image, 0, 0); }
+        if (ev & EV_NEW_FRAME) { image.data.set(frame()); ctx.putImageData(image, 0, 0); inputFrame(); }
         if (ev & EV_AUDIO_FULL) pushAudio();
         if (ev & EV_UNTIL) { const t = ticks(); if (t >= n60) n60 = next60(t); else break; }
       }
@@ -92,10 +97,10 @@
       saveBattery: readExtRam,
       mute(value) { gain.gain.value = value ? 0 : 1; },
       saveState() { flushSave(); return readState(); },
-      pause() { if (paused || dead) return; paused = true; cancelAnimationFrame(raf); audioCtx.suspend(); flushSave(); },
+      pause() { if (paused || dead) return; paused = true; releaseInputs(); cancelAnimationFrame(raf); audioCtx.suspend(); flushSave(); },
       resume() { if (!paused || dead) return; paused = false; lastRaf = 0; audioStart = 0; audioCtx.resume(); raf = requestAnimationFrame(tick); },
       stop() {
-        if (dead) return; dead = true; cancelAnimationFrame(raf); clearInterval(saveTimer); flushSave();
+        if (dead) return; releaseInputs(); dead = true; cancelAnimationFrame(raf); clearInterval(saveTimer); flushSave();
         m._joypad_delete(joypad); m._emulator_delete(e); m._free(romPtr); audioCtx.close().catch(() => {});
       },
     };

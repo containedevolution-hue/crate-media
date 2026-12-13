@@ -83,13 +83,13 @@ internal fun Connections(work:Work){
     LaunchedEffect(Unit){work{state=Sessions.call("connections");refresh()}}
     Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)){
         Text("Codex · Home computer",style=MaterialTheme.typography.titleLarge)
-        Text("Uses the account signed in to Codex on your computer. Signing out of Sessions removes this phone’s private access.")
+        Text("Computer’s Codex account")
         Text("Voice · $voice",style=MaterialTheme.typography.titleLarge)
-        Text("Device speech uses your Android speech engine. Selecting an ElevenLabs voice sends spoken text to that service and may incur charges.")
+        Text("ElevenLabs receives spoken text · charges may apply.")
         TextButton(onClick={choose("","Device voice")}){Text("Use device voice")}
         listOf("ElevenLabs","OpenRouter","Model").forEach{name->
             var value by remember{mutableStateOf("")}
-            if(name=="OpenRouter")Text("OpenRouter receives the text or media details you choose to summarize. Model defaults to openrouter/auto.")
+            if(name=="OpenRouter")Text("OpenRouter receives selected text or media details · charges may apply.")
             if(name=="Model"){
                 OutlinedTextField(value,{value=it},label={Text("Model · "+state.optString("model"))},singleLine=true)
             }else OutlinedTextField(value,{value=it},label={Text("$name API key")},singleLine=true,visualTransformation=PasswordVisualTransformation())
@@ -103,7 +103,7 @@ internal fun Connections(work:Work){
             }
         }
         Text("MCP · Model Context Protocol",style=MaterialTheme.typography.titleLarge)
-        Text("Allow local assistants connected to Crate to search your media and propose edits. Review changes here before applying them.")
+        Text("Media search · edits require your approval.")
         val enabled=state.optBoolean("MCP")
         Button(onClick={configure("MCP",if(enabled)"" else "enabled")}){Text(if(enabled)"Disconnect MCP" else "Enable MCP")}
         TextButton(onClick={work{refresh()}}){Text("Review suggestions")}
