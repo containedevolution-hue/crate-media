@@ -2,7 +2,7 @@
 
 ## What it is
 
-- Your own movies, TV shows, music and Game Boy/Game Boy Color games, supplied from your home Windows computer. Open Crate media on an Android phone or in a computer's browser. The home computer and media drive must stay on for files that are not kept on the phone.
+- Your own movies, TV shows, music and classic handheld games, supplied from your home Windows computer. Open Crate media on an Android phone or in a computer's browser. The home computer and media drive must stay on for files that are not kept on the phone.
 
 - A standalone, open-source project. Your collection, connection keys and device approvals stay on your home computer. Contained Evolution sign-in and storage are not involved. There is no Crate media subscription or media relay.
 
@@ -48,7 +48,7 @@
 
 ## Tools and capabilities inside it
 
-- Open **Games → Add games** in the browser to add Game Boy (`.gb`) or Game Boy Color (`.gbc`) files, or a ZIP containing them. Each cartridge must be under 16 MB. A ZIP can be up to 32 MB, with up to 50 cartridges and 128 MB unpacked. Other consoles are not included. **Server → Add games** can also index a folder containing unpacked cartridges.
+- Open **Games → Add games** in the browser to add Game Boy (`.gb`) or Game Boy Color (`.gbc`) files, or a ZIP containing them. Each cartridge must be under 16 MB. A ZIP can be up to 32 MB, with up to 50 cartridges and 128 MB unpacked. Other consoles are not supported. You supply the game files; none are included. Nintendo owns the Game Boy names and has no connection with Crate media. **Server → Add games** can also index a folder containing unpacked cartridges.
 
 - On Android, open **Games → Add games from phone → Add files from phone**. You can add cartridges or ZIP collections. Phone cartridges use the same Wi-Fi copying and **Keep on phone** controls as the rest of the collection. Folder watching finds unpacked `.gb` and `.gbc` files.
 
