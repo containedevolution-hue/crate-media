@@ -52,6 +52,10 @@ A client such as Buddies can propose a paired Crate media source for a personal 
 
 Keep credentials and playback requests on the paired client. A virtual surface on that client displays the existing player. A different physical client must use its own authorization and playback session. Never embed credentials in an invitation or share the library, stream URL, files or progress with other viewers. Leave the server usable independently of any integration. Games use the authenticated file path and local player described below.
 
+## Proposed program guide
+
+A future optional network feed could list a publisher’s programs, schedules and authorized replay or offline options. Following a network would add a guide entry. Downloading an episode would be a separate choice. A public video link opens its provider and is not a downloadable source. Only offer files supplied with offline permission. Existing personal playback credentials never authorize venue broadcasting. This proposal adds no endpoint, third-party account requirement or automatic download.
+
 ## Local administration
 
 Games use the ordinary authenticated original-file download endpoint. Games uploads accept only `.gb` and `.gbc` files from 336 through 16,000,000 bytes. ZIP expansion happens on the client with size and integrity checks; archive paths never become server destinations. Games are indexed with kind `games` and container `gb` or `gbc`. The audio/video playback-session endpoint rejects games. Emulation and per-device progress storage belong to the game player.
