@@ -1,6 +1,6 @@
 // Both Android hosts package the same notices from the reviewed license tree.
-val crate = project.extra["crateSourceDir"] as File
 val syncCrateNotices by tasks.registering(Sync::class) {
+    val crate = project.extra["crateSourceDir"] as File
     from(crate.resolve("licenses/android"))
     from(crate.resolve("NOTICE")) { rename { "Crate-NOTICE.txt" } }
     into(layout.buildDirectory.dir("generated/crate-notices/notices"))
