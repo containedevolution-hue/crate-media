@@ -23,3 +23,15 @@ Android's `local.properties` supplies the local SDK location. Run `android\gradl
 The standalone repository publishes directly to `main` on GitHub. Publish only completed source and artifacts; do not stage personal data, credentials or generated build folders. `scripts\publish.ps1 -Version 0.4.3` requires a clean, pushed main checkout and creates an immutable tagged release with SHA-256 hashes. Never overwrite an existing release to replace a different build. This project does not use Contained Evolution's Cloudflare publishing targets.
 
 Builds and signing checks are allowed. Chris performs the experience walkthrough. Do not run browser or playback acceptance checks or add general test suites without his request. A narrowly scoped security check must name its concern and use disposable files.
+
+## Source ownership
+
+| Area | Maintained source | Verification |
+|---|---|---|
+| Home server | `src/` | Server tests and local pairing checks |
+| Browser and handheld assets | `web/` | Web build |
+| Android app | `android/app/src/main/java/` | Android build and playback checks |
+| Android license notices | `licenses/android/` and `NOTICE` | Run `gradlew.bat :app:mergeDebugAssets` from `android/` and inspect the merged `notices/` folder |
+| Distribution | `scripts/` | Inspect portable package contents before publishing |
+
+The Android build generates the notice assets through `android/notices.gradle.kts`. Edit the source notices and refresh dependency notices with the collector. Keep generated files out of the source tree.

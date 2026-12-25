@@ -1,3 +1,0 @@
-com.google.guava:failureaccess:1.0.2
-See included archive notices and upstream Maven source.
-Source: https://repo.maven.apache.org/maven2/com/google/guava/failureaccess/1.0.2/failureaccess-1.0.2-sources.jar

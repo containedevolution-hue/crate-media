@@ -48,7 +48,4 @@ web=ROOT/'licenses/web';web.mkdir(parents=True,exist_ok=True)
 for package in ['hls.js','esbuild','typescript']:
     for f in (ROOT/'web/node_modules'/package).iterdir():
         if f.is_file() and legal(f.name):shutil.copyfile(f,web/(package+'-'+f.name))
-assets=ROOT/'android/app/src/main/assets/notices'
-shutil.copytree(ROOT/'licenses/android',assets,dirs_exist_ok=True)
-shutil.copyfile(ROOT/'NOTICE',assets/'Crate-NOTICE.txt')
 print(f'Collected {len(meta["packages"])-1} Cargo packages and {len(rows)} Android artifacts; no private app data read.')

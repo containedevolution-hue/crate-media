@@ -1,4 +1,6 @@
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.android"); id("org.jetbrains.kotlin.plugin.compose") }
+extra["crateSourceDir"] = rootProject.file("..")
+apply(from = rootProject.file("notices.gradle.kts"))
 android {
     namespace = "org.cratemedia.app"
     compileSdk = 36
@@ -7,6 +9,7 @@ android {
     kotlinOptions { jvmTarget="17" }
     buildFeatures { compose=true }
     sourceSets.getByName("main").assets.srcDir(layout.buildDirectory.dir("generated/game-assets"))
+    sourceSets.getByName("main").assets.srcDir(layout.buildDirectory.dir("generated/crate-notices"))
     sourceSets.getByName("main").res.srcDir(layout.buildDirectory.dir("generated/icon-res"))
     signingConfigs {
         create("release") {
